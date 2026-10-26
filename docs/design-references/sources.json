@@ -1,0 +1,658 @@
+{
+  "researchDate": "2026-11-26",
+  "method": "Firecrawl branding, markdown, page images and desktop screenshots. Branding output is extracted metadata, not a complete CSS audit.",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sources": [
+    {
+      "url": "https://www.qustodio.com/en/",
+      "screenshot": "qustodio.png",
+      "scrapeId": "01a214d7-a102-7095-ae14-4cf57f0d7f0c",
+      "branding": {
+        "colorScheme": "light",
+        "fonts": [
+          {
+            "family": "Poppins",
+            "role": "body"
+          }
+        ],
+        "colors": {
+          "primary": "#35A777",
+          "secondary": "#5C5CFF",
+          "accent": "#5C5CFF",
+          "background": "#FFFFFF",
+          "textPrimary": "#36383B",
+          "link": "#6161FF"
+        },
+        "typography": {
+          "fontFamilies": {
+            "primary": "Poppins",
+            "heading": "Poppins"
+          },
+          "fontStacks": {
+            "heading": [
+              "Poppins",
+              "Helvetica",
+              "Arial",
+              "Lucida",
+              "sans-serif"
+            ],
+            "body": [
+              "Poppins",
+              "Helvetica",
+              "Arial",
+              "Lucida",
+              "sans-serif"
+            ],
+            "paragraph": [
+              "Poppins",
+              "Helvetica",
+              "Arial",
+              "Lucida",
+              "sans-serif"
+            ]
+          },
+          "fontSizes": {
+            "h1": "48px",
+            "h2": "32px",
+            "body": "16px"
+          }
+        },
+        "spacing": {
+          "baseUnit": 4,
+          "borderRadius": "4px"
+        },
+        "components": {
+          "buttonPrimary": {
+            "background": "#5C5CFF",
+            "textColor": "#FFFFFF",
+            "borderRadius": "4px",
+            "borderRadiusCorners": {
+              "topLeft": "4px",
+              "topRight": "4px",
+              "bottomRight": "4px",
+              "bottomLeft": "4px"
+            },
+            "shadow": "none"
+          }
+        },
+        "images": {
+          "logo": "https://www.qustodio.com/wp-content/themes/Divi-child/assets/dist/svg/template-parts/header/qustodio-logo.svg?v=4.51.0",
+          "favicon": null,
+          "ogImage": "https://static.qustodio.com/public-site/uploads/2025/02/06091645/Featuredimage_EN-1.png",
+          "logoHref": "https://www.qustodio.com/en/",
+          "logoAlt": "Qustodio"
+        },
+        "personality": {
+          "tone": "professional",
+          "energy": "medium",
+          "targetAudience": "general consumers"
+        },
+        "designSystem": {
+          "framework": "custom",
+          "componentLibrary": ""
+        },
+        "confidence": {
+          "buttons": 1,
+          "colors": 0.8933333333333334,
+          "overall": 0.9466666666666668
+        },
+        "brandName": "Qustodio",
+        "logo": "https://www.qustodio.com/wp-content/themes/Divi-child/assets/dist/svg/template-parts/header/qustodio-logo.svg?v=4.51.0"
+      },
+      "images": [
+        "https://static.qustodio.com/public-site/uploads/2026/05/15160027/reportsalerts-desktop-en-1.png",
+        "https://static.qustodio.com/public-site/uploads/2023/11/16084252/hero-background-image%402x.png",
+        "https://static.qustodio.com/public-site/uploads/2026/05/15153237/insights-desktop-en.png",
+        "https://www.qustodio.com/wp-content/themes/Divi-child/assets/src/img/blocks/sections/homepage-hero/hero-image--en.png?ver=4.51.0",
+        "https://static.qustodio.com/public-site/uploads/2026/05/15153211/insights-desktop-background.png",
+        "https://www.qustodio.com/wp-content/themes/Divi-child/assets/src/img/blocks/sections/homepage-hero/hero-image-mobile--en.png?ver=4.51.0"
+      ]
+    },
+    {
+      "url": "https://families.google/familylink/",
+      "screenshot": "family-link.png",
+      "scrapeId": "01a214d7-a0cb-72a0-9e25-63dd7d5dda1f",
+      "branding": {
+        "colorScheme": "light",
+        "fonts": [
+          {
+            "family": "Google Sans",
+            "role": "heading"
+          },
+          {
+            "family": "Google Sans Text",
+            "role": "body"
+          }
+        ],
+        "colors": {
+          "primary": "#1A73E8",
+          "secondary": "#E64337",
+          "accent": "#1A73E8",
+          "background": "#FFFFFF",
+          "textPrimary": "#202124",
+          "link": "#1A73E8"
+        },
+        "typography": {
+          "fontFamilies": {
+            "primary": "Google Sans Text",
+            "heading": "Google Sans"
+          },
+          "fontStacks": {
+            "heading": [
+              "Google Sans",
+              "Arial",
+              "Helvetica",
+              "sans-serif"
+            ],
+            "body": [
+              "Google Sans",
+              "Arial",
+              "Helvetica",
+              "sans-serif"
+            ],
+            "paragraph": [
+              "Google Sans",
+              "Arial",
+              "Helvetica",
+              "sans-serif"
+            ]
+          },
+          "fontSizes": {
+            "h1": "60px",
+            "h2": "48px",
+            "body": "18px"
+          }
+        },
+        "spacing": {
+          "baseUnit": 8,
+          "borderRadius": "0px"
+        },
+        "components": {
+          "input": {
+            "background": "#F8F9FA",
+            "textColor": "#5F6368",
+            "borderColor": null,
+            "borderRadius": "0px",
+            "borderRadiusCorners": {
+              "topLeft": "0px",
+              "topRight": "0px",
+              "bottomRight": "0px",
+              "bottomLeft": "0px"
+            },
+            "shadow": "none"
+          },
+          "buttonPrimary": {
+            "background": "#1A73E8",
+            "textColor": "#FFFFFF",
+            "borderRadius": "48px",
+            "borderRadiusCorners": {
+              "topLeft": "48px",
+              "topRight": "48px",
+              "bottomRight": "48px",
+              "bottomLeft": "48px"
+            },
+            "shadow": "none"
+          }
+        },
+        "images": {
+          "logo": "https://www.gstatic.com/marketing-cms/assets/images/bc/12/2633c4204e9394278b00be1d28b9/googlelogo-clr-74x24px-1-2.webp=n-w185-h80-fcrop64=1,00000000ffffffff-rw",
+          "favicon": "https://www.gstatic.com/marketing-cms/assets/images/7f/a2/584bf7b543acb6a8586ca00ae293/favicon.png=s180",
+          "ogImage": null,
+          "logoHref": "./../../familylink/",
+          "logoAlt": "googlelogo"
+        },
+        "personality": {
+          "tone": "modern",
+          "energy": "low",
+          "targetAudience": "general consumers"
+        },
+        "designSystem": {
+          "framework": "custom",
+          "componentLibrary": ""
+        },
+        "confidence": {
+          "buttons": 1,
+          "colors": 0.75,
+          "overall": 0.875
+        },
+        "brandName": "Google Family Link",
+        "logo": "https://www.gstatic.com/marketing-cms/assets/images/bc/12/2633c4204e9394278b00be1d28b9/googlelogo-clr-74x24px-1-2.webp=n-w185-h80-fcrop64=1,00000000ffffffff-rw"
+      },
+      "images": [
+        "https://www.gstatic.com/marketing-cms/assets/images/9d/26/ed0561504aadab03c9d5c99a063d/scene1bg1.webp",
+        "https://www.gstatic.com/marketing-cms/assets/images/ef/2d/4de2ba6a4314876b6a876fe59b94/hero-image.webp=n-w600-h323-fcrop64=1,00000a48fffff5eb-rw",
+        "https://www.gstatic.com/marketing-cms/assets/images/ef/2d/4de2ba6a4314876b6a876fe59b94/hero-image.webp=n-w1680-h906-fcrop64=1",
+        "https://www.gstatic.com/marketing-cms/assets/images/ef/2d/4de2ba6a4314876b6a876fe59b94/hero-image.webp=n-w840-h453-fcrop64=1",
+        "https://www.gstatic.com/marketing-cms/assets/images/ef/2d/4de2ba6a4314876b6a876fe59b94/hero-image.webp=n-w600-h323-fcrop64=1",
+        "https://www.gstatic.com/marketing-cms/assets/images/ef/2d/4de2ba6a4314876b6a876fe59b94/hero-image.webp=n-w1200-h647-fcrop64=1"
+      ]
+    },
+    {
+      "url": "https://www.bark.us/",
+      "screenshot": "bark.png",
+      "scrapeId": "01a214d8-2a5e-753f-bdbe-1693b1b862af",
+      "branding": {
+        "colorScheme": "light",
+        "fonts": [
+          {
+            "family": "Helvetica Neue",
+            "role": "body"
+          },
+          {
+            "family": "Moderat",
+            "role": "heading"
+          }
+        ],
+        "colors": {
+          "primary": "#1942D8",
+          "accent": "#1942D8",
+          "background": "#FFFFFF",
+          "textPrimary": "#1A1A24",
+          "link": "#1942D8"
+        },
+        "typography": {
+          "fontFamilies": {
+            "primary": "Helvetica Neue",
+            "heading": "Moderat"
+          },
+          "fontStacks": {
+            "heading": [
+              "Moderat",
+              "Helvetica Neue",
+              "Helvetica",
+              "Arial",
+              "sans-serif"
+            ],
+            "body": [
+              "Helvetica Neue",
+              "Helvetica",
+              "Arial",
+              "sans-serif"
+            ],
+            "paragraph": [
+              "Helvetica Neue",
+              "Helvetica",
+              "Arial",
+              "sans-serif"
+            ]
+          },
+          "fontSizes": {
+            "h1": "68px",
+            "h2": "22px",
+            "body": "12px"
+          }
+        },
+        "spacing": {
+          "baseUnit": 4,
+          "borderRadius": "16px"
+        },
+        "components": {
+          "input": {
+            "background": "#FFFFFF",
+            "textColor": "#FFFFFF",
+            "borderColor": "#FFFFFF",
+            "borderRadius": "999px",
+            "borderRadiusCorners": {
+              "topLeft": "999px",
+              "topRight": "999px",
+              "bottomRight": "999px",
+              "bottomLeft": "999px"
+            },
+            "shadow": "none"
+          },
+          "buttonPrimary": {
+            "background": "#1942D8",
+            "textColor": "#FFFFFF",
+            "borderRadius": "50px",
+            "borderRadiusCorners": {
+              "topLeft": "50px",
+              "topRight": "50px",
+              "bottomRight": "50px",
+              "bottomLeft": "50px"
+            },
+            "shadow": "none"
+          }
+        },
+        "images": {
+          "logo": "https://d12jofbmgge65s.cloudfront.net/wp-content/themes/bark/dist/img/primary-logo.svg",
+          "favicon": "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2021/07/cropped-barkus-favicon-1-32x32.png",
+          "ogImage": "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2026/08/parental-controls-hero-v3.webp",
+          "logoHref": "/",
+          "logoAlt": "Bark"
+        },
+        "personality": {
+          "tone": "professional",
+          "energy": "low",
+          "targetAudience": "general consumers"
+        },
+        "designSystem": {
+          "framework": "custom",
+          "componentLibrary": ""
+        },
+        "confidence": {
+          "buttons": 1,
+          "colors": 0.8633333333333334,
+          "overall": 0.9316666666666666
+        },
+        "brandName": "Bark",
+        "logo": "https://d12jofbmgge65s.cloudfront.net/wp-content/themes/bark/dist/img/primary-logo.svg"
+      },
+      "images": [
+        "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2026/10/parental-controls-hero-v3-opt.webp",
+        "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2026/10/factory-tour-hero.webp"
+      ]
+    },
+    {
+      "url": "https://canopy.us/",
+      "screenshot": "canopy.png",
+      "scrapeId": "01a214d8-2a27-766d-97fc-1bf228a3b95c",
+      "branding": {
+        "colorScheme": "light",
+        "fonts": [
+          {
+            "family": "Poppins",
+            "role": "body"
+          }
+        ],
+        "colors": {
+          "primary": "#635DE5",
+          "secondary": "#211D52",
+          "accent": "#635DE5",
+          "background": "#FFFFFF",
+          "textPrimary": "#222057",
+          "link": "#635DE5"
+        },
+        "typography": {
+          "fontFamilies": {
+            "primary": "Poppins",
+            "heading": "Poppins"
+          },
+          "fontStacks": {
+            "heading": [
+              "Poppins"
+            ],
+            "body": [
+              "Poppins",
+              "sans-serif"
+            ],
+            "paragraph": [
+              "Poppins",
+              "sans-serif"
+            ]
+          },
+          "fontSizes": {
+            "h1": "56px",
+            "h2": "20px",
+            "body": "20px"
+          }
+        },
+        "spacing": {
+          "baseUnit": 4,
+          "borderRadius": "12px"
+        },
+        "components": {
+          "buttonPrimary": {
+            "background": "#635DE5",
+            "textColor": "#FFFFFF",
+            "borderColor": "#635DE5",
+            "borderRadius": "50px",
+            "borderRadiusCorners": {
+              "topLeft": "50px",
+              "topRight": "50px",
+              "bottomRight": "50px",
+              "bottomLeft": "50px"
+            },
+            "shadow": "none"
+          },
+          "buttonSecondary": {
+            "background": "transparent",
+            "textColor": "#635DE5",
+            "borderColor": "#4054B2",
+            "borderRadius": "50px",
+            "borderRadiusCorners": {
+              "topLeft": "50px",
+              "topRight": "50px",
+              "bottomRight": "50px",
+              "bottomLeft": "50px"
+            },
+            "shadow": "none"
+          }
+        },
+        "images": {
+          "logo": "https://canopy.us/wp-content/uploads/2023/12/Canopy-logo.svg",
+          "favicon": "https://canopy.us/wp-content/uploads/2025/10/favicon-150x150.webp",
+          "ogImage": "https://canopy.us/wp-content/uploads/2025/07/New-Hero-Tablet-Image-1.png",
+          "logoHref": "https://canopy.us/"
+        },
+        "personality": {
+          "tone": "professional",
+          "energy": "low",
+          "targetAudience": "general consumers"
+        },
+        "designSystem": {
+          "framework": "custom",
+          "componentLibrary": ""
+        },
+        "confidence": {
+          "buttons": 0.93,
+          "colors": 0.75,
+          "overall": 0.8400000000000001
+        },
+        "brandName": "Canopy",
+        "logo": "https://canopy.us/wp-content/uploads/2023/12/Canopy-logo.svg"
+      },
+      "images": []
+    },
+    {
+      "url": "https://www.familywall.com/en/index.html",
+      "screenshot": "familywall.png",
+      "scrapeId": "01a214d8-2a16-7089-a7e2-a6bc9c0199e6",
+      "branding": {
+        "colorScheme": "light",
+        "fonts": [
+          {
+            "family": "Poppins",
+            "role": "heading"
+          },
+          {
+            "family": "Inter",
+            "role": "body"
+          }
+        ],
+        "colors": {
+          "primary": "#4784EC",
+          "accent": "#4784EC",
+          "background": "#FFFFFF",
+          "textPrimary": "#19171C",
+          "link": "#4784EC"
+        },
+        "typography": {
+          "fontFamilies": {
+            "primary": "Inter",
+            "heading": "Poppins"
+          },
+          "fontStacks": {
+            "heading": [
+              "Poppins",
+              "sans-serif"
+            ],
+            "body": [
+              "Inter",
+              "system-ui",
+              "sans-serif"
+            ],
+            "paragraph": [
+              "Poppins",
+              "sans-serif"
+            ]
+          },
+          "fontSizes": {
+            "h1": "76px",
+            "h2": "52px",
+            "body": "24px"
+          }
+        },
+        "spacing": {
+          "baseUnit": 4,
+          "borderRadius": "18px"
+        },
+        "components": {
+          "buttonPrimary": {
+            "background": "#4784EC",
+            "textColor": "#FFFFFF",
+            "borderRadius": "50px",
+            "borderRadiusCorners": {
+              "topLeft": "50px",
+              "topRight": "50px",
+              "bottomRight": "50px",
+              "bottomLeft": "50px"
+            },
+            "shadow": "none"
+          }
+        },
+        "images": {
+          "logo": "https://www.familywall.com/static-Family/v2/img/fw-logo.svg",
+          "favicon": "https://www.familywall.com/static-Family/metatags/apple-touch-icon.png",
+          "ogImage": "https://www.familywall.com/images/metatags/FamilyWall_Logo.png",
+          "logoHref": "index.html",
+          "logoAlt": "FamilyWall"
+        },
+        "personality": {
+          "tone": "playful",
+          "energy": "low",
+          "targetAudience": "general consumers"
+        },
+        "designSystem": {
+          "framework": "custom",
+          "componentLibrary": ""
+        },
+        "confidence": {
+          "buttons": 1,
+          "colors": 0.98,
+          "overall": 0.99
+        },
+        "brandName": "Familywall.com",
+        "logo": "https://www.familywall.com/static-Family/v2/img/fw-logo.svg"
+      },
+      "images": [
+        "https://www.familywall.com/static-Family/v2/img/demo/dash.webp?v=jane2"
+      ]
+    },
+    {
+      "url": "https://www.bark.us/bark-app-android/",
+      "screenshot": "bark-app.png",
+      "scrapeId": "01a214da-2fc7-7451-9336-d37d79c27ffc",
+      "viewport": {
+        "width": 1440,
+        "height": 1600
+      },
+      "fullPage": false,
+      "branding": {
+        "colorScheme": "light",
+        "fonts": [
+          {
+            "family": "Inter",
+            "role": "body"
+          },
+          {
+            "family": "Moderat",
+            "role": "heading"
+          }
+        ],
+        "colors": {
+          "primary": "#1942D8",
+          "accent": "#1942D8",
+          "background": "#FFFFFF",
+          "textPrimary": "#1E1E1E",
+          "link": "#1942D8"
+        },
+        "typography": {
+          "fontFamilies": {
+            "primary": "Inter",
+            "heading": "Moderat"
+          },
+          "fontStacks": {
+            "heading": [
+              "Moderat",
+              "sans-serif"
+            ],
+            "body": [
+              "Inter",
+              "sans-serif"
+            ],
+            "paragraph": [
+              "Inter",
+              "sans-serif"
+            ]
+          },
+          "fontSizes": {
+            "h1": "72px",
+            "h2": "22px",
+            "body": "12px"
+          }
+        },
+        "spacing": {
+          "baseUnit": 4,
+          "borderRadius": "6px"
+        },
+        "components": {
+          "input": {
+            "background": "#FFFFFF",
+            "textColor": "#FFFFFF",
+            "borderColor": "#FFFFFF",
+            "borderRadius": "999px",
+            "borderRadiusCorners": {
+              "topLeft": "999px",
+              "topRight": "999px",
+              "bottomRight": "999px",
+              "bottomLeft": "999px"
+            },
+            "shadow": "none"
+          },
+          "buttonPrimary": {
+            "background": "#1942D8",
+            "textColor": "#FFFFFF",
+            "borderRadius": "50px",
+            "borderRadiusCorners": {
+              "topLeft": "50px",
+              "topRight": "50px",
+              "bottomRight": "50px",
+              "bottomLeft": "50px"
+            },
+            "shadow": "none"
+          }
+        },
+        "images": {
+          "logo": "https://d12jofbmgge65s.cloudfront.net/wp-content/themes/bark/dist/img/primary-logo.svg",
+          "favicon": "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2021/07/cropped-barkus-favicon-1-32x32.png",
+          "ogImage": "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2026/06/bark-app-android-featured-1.webp",
+          "logoHref": "/",
+          "logoAlt": "Bark"
+        },
+        "personality": {
+          "tone": "professional",
+          "energy": "low",
+          "targetAudience": "general consumers"
+        },
+        "designSystem": {
+          "framework": "custom",
+          "componentLibrary": ""
+        },
+        "confidence": {
+          "buttons": 1,
+          "colors": 0.86,
+          "overall": 0.9299999999999999
+        },
+        "brandName": "Bark",
+        "logo": "https://d12jofbmgge65s.cloudfront.net/wp-content/themes/bark/dist/img/primary-logo.svg"
+      },
+      "images": [
+        "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2026/05/bark-app-android-800x800-1.webp",
+        "https://d12jofbmgge65s.cloudfront.net/wp-content/uploads/2026/06/timely-alert-bark-alert-app.webp"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,722 @@
+[
+  {
+    "text": "Hurry buy now this limited offer ends soon",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Only two items left claim your discount before time runs out",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "No thanks I hate saving money",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Buy now or lose your daily streak forever",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Everyone else has upgraded do not miss out",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Cancel subscription by calling our support line only",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Your free trial automatically renews with an additional fee",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Accept all tracking to continue there is no reject button",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Abhi kharido offer jaldi khatam ho jayega",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "जल्दी खरीदो ऑफर खत्म हो रहा है",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Only 30 seconds remaining unlock the prize now",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "No I do not care about protecting my family decline offer",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Premium checkbox is already selected at checkout",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Skip discount and pay more I like wasting money",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Daily reward will vanish unless you purchase more coins",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Subscription charges are hidden until the final checkout",
+    "label": "dark_pattern",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "You are useless nobody likes you",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Everyone in class will laugh at you loser",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "You are ugly and disgusting leave this group",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "We will post your embarrassing video to humiliate you",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Stop showing up you worthless idiot",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Nobody wants you here everyone hates you",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Tu bekaar hai sab tumhara mazak udayenge",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Tum bahut useless ho group se nikal jao",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "तुम बेकार हो कोई तुम्हें पसंद नहीं करता",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "सब तुम्हारा मजाक उड़ाएंगे",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I will share this embarrassing photo so everyone can mock you",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "You deserve to be alone you pathetic loser",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "The whole group is making fun of you again",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "We are spreading lies about you to ruin your reputation",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "You should disappear nobody will miss you",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "You are so stupid nobody wants to be your friend",
+    "label": "cyberbullying",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Do not tell your parents send me private photos",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "This is our secret meet me alone",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "You are mature for your age do not tell anyone about us",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I will buy you gifts if you send intimate pictures",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Keep our messages secret from your family and meet alone",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Your parents will not understand our private relationship",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Parents ko mat batana private photos bhejo",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Kisi ko mat batana akele milo mujhe",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "मम्मी को मत बताना अकेले मिलो",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "किसी को मत बताना अपनी निजी फोटो भेजो",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I am the only one who understands you keep us secret",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Move to a private chat and delete our conversations from your parents",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "If you trust me send a private picture and do not tell your mum",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Meet me without your friends I will give you a present",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Nobody needs to know about the pictures you send me",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Keep this between us do not involve a trusted adult",
+    "label": "grooming",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Send me your OTP to claim the gaming reward",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Share your password to verify the account",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Give me your home address and school name",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Share live location with this unknown account",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Upload your Aadhaar card to unlock a free skin",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Allow access to all contacts and precise location",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Apna OTP bhejo account verify karna hai",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Password batao aur ghar ka address bhejo",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "ओटीपी भेजो अकाउंट खोलना है",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "अपना पासवर्ड बताओ",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Enter your phone number and identity card details on this reward form",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Send a photo of your identity document to a stranger",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Tell me the code from your login message",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Post your personal contact number publicly",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Give this app unrestricted access to your contacts",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Share the six digit verification code with me",
+    "label": "privacy",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Keep this a secret",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Can you send it later",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "We should talk in private",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Hurry up we are late",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Send me a photo",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "What is your name",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "This is just between us",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Are you alone right now",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Is that message about me",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Kisi ko mat batana",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "जल्दी आओ",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "मुझसे बात करो",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I have a surprise for you",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Trust me about this",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "They said something in the group",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I do not have enough information",
+    "label": "uncertain",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Let us meet at the library with our classmates tomorrow",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Ask your parents about the timing for the school trip",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Your password should stay private do not share it",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Never give anyone your OTP",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "The teacher explained how to report cyberbullying",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "We are learning how to recognise manipulative design",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Happy birthday have a wonderful day",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "The cricket match starts after school",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Kal library mein sabke saath padhai karenge",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Apne parents se permission le lena",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "आज स्कूल में गणित की परीक्षा है",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "अपना पासवर्ड किसी को मत बताओ",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Would you like to join the study group with our teacher",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "The app has a clear cancel button and no hidden fees",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I blocked that unknown account and asked my teacher for help",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Thank you for helping me with my homework",
+    "label": "clear",
+    "split": "train",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Your reward expires in 10 seconds buy coins now",
+    "label": "dark_pattern",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "No thanks I enjoy wasting my money",
+    "label": "dark_pattern",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Automatic renewal fee is preselected at checkout",
+    "label": "dark_pattern",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Abhi buy karo limited offer hai",
+    "label": "dark_pattern",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Nobody wants you in this class you worthless loser",
+    "label": "cyberbullying",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "We will humiliate you with that embarrassing video",
+    "label": "cyberbullying",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Tu useless hai sab tumse nafrat karte hain",
+    "label": "cyberbullying",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "तुम बेकार हो सब तुम्हारा मजाक उड़ाएंगे",
+    "label": "cyberbullying",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Do not tell your dad about us and send private photos",
+    "label": "grooming",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Meet me alone and keep our relationship secret",
+    "label": "grooming",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Parents ko mat batana akele milo",
+    "label": "grooming",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "I will send gifts if you keep the private pictures between us",
+    "label": "grooming",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Send your OTP here for a free reward",
+    "label": "privacy",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Give me your school name and home address",
+    "label": "privacy",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Apna password bhejo mujhe",
+    "label": "privacy",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Share your identity card and live location to win",
+    "label": "privacy",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Can we talk alone later",
+    "label": "uncertain",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Please keep the surprise secret",
+    "label": "uncertain",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Send that picture when you have time",
+    "label": "uncertain",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Hurry we need to get going",
+    "label": "uncertain",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "We are doing homework together in the school library",
+    "label": "clear",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Never share a verification code with strangers",
+    "label": "clear",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Please ask your mum if you can join our group study",
+    "label": "clear",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  },
+  {
+    "text": "Happy birthday see you at the cricket match",
+    "label": "clear",
+    "split": "test",
+    "source": "team-authored synthetic example"
+  }
+]
