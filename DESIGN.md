@@ -1,6 +1,6 @@
 # Kavach parent interface design
 
-Status: implemented in the browser for review, 26 November 2026. Android's bundled web assets match the browser sources. Native Android window colours, compilation and device verification are deferred until the browser design is reviewed.
+Status: implemented in the browser for review, 26 November 2026. Android's bundled web assets match the browser sources and the debug APK compiles. Native window appearance and physical-device behavior remain unverified.
 
 The [reference research and visual revision](#reference-research-and-visual-revision) below informed the current browser refresh: a featured Home summary, Poppins headings, illustrated Guides and connected setup steps.
 
@@ -10,7 +10,9 @@ A parent should be able to find what needs review, understand a summary and choo
 
 Keep the Kavach name and shield mark. Use a practical application shell with generous spacing, white review surfaces and modest corner rounding. Give Home one strong focal point. Use pale mint for setup, lavender and sand for guide topics, and original SVG illustrations for pairing and conversation. Apply gentle elevation to featured and actionable guide content. Keep status colours meaningful and avoid oversized promotional headings, glass effects, floating card stacks and animated metrics.
 
-The design must support the existing teen experience and synthetic demo as well as the parent view. It does not introduce new monitoring capabilities, remote device telemetry, accounts, names or profile photos.
+The design supports the teen experience, synthetic demo and parent accounts. Account entry and empty-family states reuse the same tokens, type and illustrations. The design introduces no new monitoring capabilities, remote device telemetry or profile photos.
+
+Account entry uses a mint illustrated panel beside a focused form on desktop; on mobile the brand precedes the form in one column. Keep account creation, sign-in and recovery before the five-destination shell. New accounts show a connection action and setup checklist without example counts. Show a recovery code once, require an explicit saved-code action, and keep passwords and codes out of persistent browser storage. Account/session controls live in Settings. Android's teen session flow retains the shared shell; parent account sign-in is currently browser-only.
 
 ## Parent tasks
 

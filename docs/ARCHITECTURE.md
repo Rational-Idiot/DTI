@@ -1,6 +1,6 @@
 # Architecture and API
 
-This document describes the implemented prototype. The proposed account-backed platform is specified separately in [Platform architecture](PLATFORM_ARCHITECTURE.md) and [Data and API contracts](DATA_API.md); its `/api/v1` routes do not exist in the current app.
+This document describes the implemented local app. Parent accounts and sessions now use `/api/v1`; their concrete contract and storage are recorded in [Implementation](IMPLEMENTATION.md). The remaining target family/device routes in [Platform architecture](PLATFORM_ARCHITECTURE.md) and [Data and API contracts](DATA_API.md) are proposals.
 
 ## Decisions
 
@@ -55,9 +55,11 @@ The model is single-label. It can miss overlapping risks, negation, slang, conte
 | Store | Contents | Boundary |
 |---|---|---|
 | Android private preferences | Encrypted bearer token; encrypted pending text/images; cached generic family state | Backup disabled; key in Android Keystore |
-| Browser local storage | Browser bearer session and server preference | Prototype limitation; protect browser profile |
+| Browser account cookie | Opaque parent session credential | HttpOnly, SameSite=Strict; server stores only a hash; 7-day expiry and explicit revocation |
+| Browser local storage | Legacy demo-created bearer session and server preference | Account sign-in removes the legacy browser credential; protect profiles using the older flow |
 | Browser demo memory | Synthetic examples and demo agreement | Reset when reloaded |
 | SQLite families | Hashed session tokens, hashed short-lived pairing code, age band, policy and approvals | No names, DOB or identity documents |
+| SQLite accounts/sessions | Username, salted password hash, recovery-code hash, hashed expiring session credentials and account/family link | No contact address or identity documents; codes shown only at creation/recovery |
 | SQLite events | Enumerated classifications, fixed advice, confidence, timestamp and retry ID | No screenshots, text, app package or user-defined source string |
 | Cloud provider | Submitted source text/image | External provider terms; not controlled by local deletion |
 
@@ -67,13 +69,13 @@ Server events expire after seven days, with cleanup on state requests and every 
 
 ## API
 
-All paths are relative to the pilot server. Authenticated requests use `Authorization: Bearer <token>`. Request/response bodies are JSON. The UI is served from the same Node process. Native networking is independent of browser CORS.
+All paths are relative to the local server. Native and legacy demonstration sessions use `Authorization: Bearer <token>`. Signed-in parents use a cookie with server-derived parent/family scope; writes also require same-origin and CSRF checks. Request/response bodies are JSON. The UI is served from the same Node process. Native networking is independent of browser CORS. Account routes are listed in [Implementation](IMPLEMENTATION.md#identity-storage-and-http-contract).
 
 | Method | Route | Role / purpose |
 |---|---|---|
 | GET | `/api/health` | Public engine and version, no credentials |
 | POST | `/api/families` | Create teen session; body `{age:"13–15"}` or `"16–17"`; returns token and pairing code |
-| POST | `/api/pair` | Exchange one-time code for parent token |
+| POST | `/api/pair` | Exchange one-time code for a legacy parent token or bind the signed-in parent account |
 | GET | `/api/state` | Either role; pairing status (`parentPaired`), current agreement and at most 100 recent shared events |
 | POST | `/api/policy` | Either role; `revision`, `cloudAnalysis`, `visualAnalysis`; resets approvals |
 | POST | `/api/consent` | Current role; `revision`, `approve` |
@@ -81,7 +83,7 @@ All paths are relative to the pilot server. Authenticated requests use `Authoriz
 | POST | `/api/analysis` | Teen only; requires both approvals and unpaused state; `text`, optional `image:{mimeType,data}`, `requestId` |
 | POST | `/api/events/:id/review` | Parent only; `{reviewed:true}` marks a family summary reviewed; `{reviewed:false}` undoes it |
 | DELETE | `/api/events` | Either role; delete family summaries |
-| DELETE | `/api/family` | Either role; delete summaries and revoke both sessions |
+| DELETE | `/api/family` | Either role; delete summaries, revoke legacy family credentials and remove the parent account's relationship; account sign-ins remain valid |
 
 Review status is stored in the existing event payload (`status: "new"` or `"reviewed"`). Both sessions see the updated status on refresh. Review actions are scoped to the authenticated family, and another family receives HTTP 404. Reviewing a summary does not resolve a concern or change consent. Demo reviews stay in memory and reset on reload. The parent UI uses plain-language display names while retaining the original API categories and labels.
 

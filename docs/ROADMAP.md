@@ -1,6 +1,6 @@
 # Kavach delivery roadmap
 
-Draft · 26 November 2026 · [Blueprint](PLATFORM.md).
+Active implementation · 26 November 2026 · [Blueprint](PLATFORM.md) · [Implementation record](IMPLEMENTATION.md).
 
 Build the platform through end-to-end slices with visible acceptance evidence. This sequence has dependencies rather than calendar promises; estimates need the user's scope decisions, available devices and deployment constraints.
 
@@ -16,7 +16,16 @@ Build the platform through end-to-end slices with visible acceptance evidence. T
 | M5 Service operations | Hosted staging, deletion/export, restore, diagnostics and support boundaries | Earlier data/identity contracts; D-06/D-07/D-11 | P-11/P-14 pass; staged rollback/restore and lifecycle evidence recorded |
 | M6 Optional delivery and pilot | Generic push, then an eligible limited pilot | D-08; all relevant technical, safeguarding and deployment decisions | Notification privacy/retry verified; pilot entry criteria satisfied and responsibility assigned |
 
-M1 device feasibility and M0 documentation refinement can inform each other. They do not require implementing speculative platform features first. The next implementation slice is chosen after the user's scope instructions; drafting these phases does not start them automatically.
+The user has now requested implementation in this sequence. M0 working defaults and their limits are recorded in [Decisions](DECISIONS.md). M1 compilation and the first browser/account slice of M2 are implemented; M1 device acceptance and the remaining M2 invitation/device lifecycle work are open. M3–M6 remain planned. Successful browser checks do not close a native-device gate.
+
+## Current progress
+
+| Phase | Recorded progress | Remaining gate |
+| --- | --- | --- |
+| M0 | Shared design and synthetic scope retained; local identity and teen-first connection defaults recorded | Refine production/product choices when clearer instructions arrive |
+| M1 | Shared UI synced; debug APK builds with Gradle 8.14.8, JDK 21, API 35; browser regression suite passes | User's phone is not connected; installation, permissions, capture and queue observations remain pending |
+| M2 | Parent registration, sign-in/out, recovery, expiring/revocable sessions, empty Home and account-backed teen-code pairing | Invitation renewal/cancellation, explicit relationship confirmation, native account/replacement flows and full phase acceptance |
+| M3–M6 | Existing prototype agreement/summary behavior retained | Implement the listed platform slices in order; no hosted or push rollout started |
 
 ## Suggested implementation slices
 

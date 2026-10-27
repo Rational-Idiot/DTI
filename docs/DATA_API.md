@@ -2,7 +2,7 @@
 
 Draft target contracts · 26 November 2026 · [Blueprint](PLATFORM.md).
 
-This proposal separates sign-in identity, family membership, capture devices, participation and generic summaries. The proposed `/api/v1` routes are not implemented. Existing routes and payloads are documented in [Architecture](ARCHITECTURE.md); current clients must not be changed to these contracts without a coordinated implementation and migration.
+This proposal separates sign-in identity, family membership, capture devices, participation and generic summaries. Only the account/session subset of `/api/v1` is implemented; see [Implementation](IMPLEMENTATION.md) for exact routes, payloads and the migration boundary. Family/device/agreement routes below remain proposals. Existing family routes and payloads are documented in [Architecture](ARCHITECTURE.md).
 
 ## Proposed records
 
@@ -75,7 +75,7 @@ Provider processing is governed separately from local storage. A local deletion 
 
 ## Proposed route groups
 
-Authentication enrollment and recovery URLs depend on D-03. The following domain routes are provisional resource boundaries, not a commitment to a particular identity SDK.
+Local enrollment and recovery URLs are recorded under D-03 in [Implementation](IMPLEMENTATION.md). The family/device domain routes below remain provisional resource boundaries. The implemented `/api/v1/me` currently returns one optional `familyId`; it does not yet return the proposed multi-membership model.
 
 | Method | Proposed route | Purpose |
 | --- | --- | --- |

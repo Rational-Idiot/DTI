@@ -5,17 +5,18 @@ import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, randomInt} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {analyze} from './analyzer.mjs';
+import {migrate} from './migrations.mjs';
+import {createAccounts} from './accounts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(root, 'data'));
 await mkdir(dataDir, {recursive: true, mode: 0o700});
 const db = new DatabaseSync(path.join(dataDir, 'kavach.sqlite'));
-db.exec(`PRAGMA journal_mode=WAL;
-CREATE TABLE IF NOT EXISTS families (id TEXT PRIMARY KEY, child_hash TEXT UNIQUE, parent_hash TEXT UNIQUE, pair_hash TEXT, pair_expiry INTEGER, age TEXT, policy TEXT, revision INTEGER, child_ok INTEGER DEFAULT 0, parent_ok INTEGER DEFAULT 0, paused INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, family TEXT, created INTEGER, payload TEXT, request_id TEXT, UNIQUE(family, request_id));`);
+migrate(db);
 const hash = s => createHash('sha256').update(s).digest('hex');
 const token = () => randomBytes(32).toString('base64url');
 const origins = new Set((process.env.ALLOWED_ORIGINS || 'http://localhost:8787,http://127.0.0.1:8787,https://appassets.androidplatform.net').split(','));
+if (process.env.PUBLIC_ORIGIN) origins.add(process.env.PUBLIC_ORIGIN);
 const limits = new Map();
 const retention = 7 * 86400000;
 const clean = () => db.prepare('DELETE FROM events WHERE created < ?').run(Date.now() - retention);
@@ -34,7 +35,13 @@ async function body(req) {
 }
 function auth(req) {
   const raw = req.headers.authorization?.replace(/^Bearer /, '') || '';
-  if (!raw) throw Object.assign(new Error('Connect a family session first.'), {status: 401});
+  if (!raw) {
+    const current = accounts.session(req);
+    if (!['GET','HEAD'].includes(req.method)) accounts.protect(req, current);
+    const family = db.prepare('SELECT * FROM families WHERE parent_account_id=?').get(current.account_id);
+    if (!family) throw Object.assign(new Error('Connect your family first.'), {status: 404});
+    return {family, role: 'parent'};
+  }
   const h = hash(raw);
   const family = db.prepare('SELECT * FROM families WHERE child_hash = ? OR parent_hash = ?').get(h, h);
   if (!family) throw Object.assign(new Error('This session is no longer valid.'), {status: 401});
@@ -48,6 +55,7 @@ function state(f, role) {
     events: db.prepare('SELECT payload FROM events WHERE family = ? ORDER BY created DESC LIMIT 100').all(f.id).map(e => JSON.parse(e.payload))};
 }
 function send(res, status, value) {res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));}
+const accounts = createAccounts(db, {body, send, rate});
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -55,15 +63,19 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   const origin = req.headers.origin;
-  if (origin && origins.has(origin)) {res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary','Origin'); res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization'); res.setHeader('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');}
-  if (req.method === 'OPTIONS') {res.writeHead(origin && !origins.has(origin) ? 403 : 204); return res.end();}
+  const ownOrigin = process.env.PUBLIC_ORIGIN || `http://${req.headers.host}`;
+  const allowedOrigin = origin && (origins.has(origin) || origin === ownOrigin);
+  if (allowedOrigin) {res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary','Origin'); res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization, X-CSRF-Token'); res.setHeader('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');}
+  if (req.method === 'OPTIONS') {res.writeHead(origin && !allowedOrigin ? 403 : 204); return res.end();}
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (origin && !origins.has(origin)) return send(res, 403, {error:'This browser origin is not allowed.'});
+      if (origin && !allowedOrigin) return send(res, 403, {error:'This browser origin is not allowed.'});
       rate(req.socket.remoteAddress);
+      if (await accounts.handle(req, res, url.pathname)) return;
       if (url.pathname === '/api/health' && req.method === 'GET') return send(res, 200, {ok:true, engine:process.env.GEMINI_API_KEY ? 'cloud' : 'local_ml', model:process.env.GEMINI_API_KEY ? process.env.GEMINI_MODEL || 'gemini-2.5-flash' : null, version:'0.1.0'});
       if (url.pathname === '/api/families' && req.method === 'POST') {
+        if (accounts.session(req, false)) return send(res,403,{error:'Create the teen session on a separate device. Parent accounts cannot become teen sessions.'});
         rate(`create:${req.socket.remoteAddress}`, 5);
         const b = await body(req); const age = ['13–15','16–17'].includes(b.age) ? b.age : '13–15';
         const childToken = token(); const id = token().slice(0,16); const code = String(randomInt(10000000,99999999));
@@ -71,11 +83,16 @@ const server = http.createServer(async (req, res) => {
         return send(res,201,{token:childToken,code,expiresIn:600,state:state(db.prepare('SELECT * FROM families WHERE id=?').get(id),'child')});
       }
       if (url.pathname === '/api/pair' && req.method === 'POST') {
+        const current = accounts.session(req, false);
+        if (current) {
+          accounts.protect(req, current);
+        }
         rate(`pair:${req.socket.remoteAddress}`, 5);
         const b = await body(req); const f = db.prepare('SELECT * FROM families WHERE pair_hash=? AND pair_expiry>? AND parent_hash IS NULL').get(hash(String(b.code)),Date.now());
+        if (current && accounts.me(current).familyId) return send(res,409,{error:'This account already has a connected family.'});
         if (!f) return send(res,400,{error:'The pairing code is invalid, used, or expired.'});
-        const parentToken = token(); db.prepare('UPDATE families SET parent_hash=?,pair_hash=NULL WHERE id=?').run(hash(parentToken),f.id);
-        return send(res,200,{token:parentToken,state:state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),'parent')});
+        const parentToken = token(); db.prepare('UPDATE families SET parent_hash=?,pair_hash=NULL,parent_account_id=? WHERE id=?').run(hash(parentToken),current?.account_id || null,f.id);
+        return send(res,200,{...(current?{}:{token:parentToken}),state:state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),'parent')});
       }
       const {family:f,role} = auth(req);
       if (url.pathname === '/api/state' && req.method === 'GET') return send(res,200,state(f,role));

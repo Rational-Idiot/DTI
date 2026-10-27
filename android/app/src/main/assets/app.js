@@ -62,7 +62,8 @@ const state = {
   page:'overview',mode:stored?.token ? 'live':'demo',role:stored?.role || 'parent',token:stored?.token || '',family:null,
   age:'13–15',demoPaused:false,demoChildOk:true,demoParentOk:true,demoPolicy:{shareUncertain:true,visualAnalysis:false,cloudAnalysis:false},
   demoEvents:[],filter:'pending',category:'all',loading:true,sessionExpired:false,mutating:false,selectedSample:'urgency',labText:samples[0].text,result:null,image:null,busy:false,
-  health:null,error:'',pairError:'',syncError:'',code:'',completed:[],lastSynced:null,server:localStorage.getItem('kavach.server') || 'http://10.0.2.2:8787',nativeStatus:null
+  health:null,error:'',pairError:'',syncError:'',code:'',completed:[],lastSynced:null,server:localStorage.getItem('kavach.server') || 'http://10.0.2.2:8787',nativeStatus:null,
+  entry:'loading',account:null,accountFamilyId:null,csrfToken:'',recoveryCode:'',sessions:[],sessionsLoaded:false
 };
 const now = Date.now();
 state.demoEvents = [
@@ -78,7 +79,7 @@ const active = () => state.mode === 'demo' ? !state.demoPaused && state.demoChil
 const policy = () => state.mode === 'demo' ? state.demoPolicy : state.family?.policy || {shareUncertain:true,visualAnalysis:false,cloudAnalysis:false};
 const time = t => {const minutes=Math.max(0,Math.floor((Date.now()-t)/60000));return minutes < 1 ? 'Just now' : minutes < 60 ? `${minutes} min ago` : minutes < 1440 ? `${Math.floor(minutes/60)} hr ago` : new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});};
 const badge = (label,color='mint') => `<span class="pill ${color}">${esc(label)}</span>`;
-let toastTimer;
+let toastTimer, identityGeneration=0;
 function toast(message) {$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4500);}
 const native = () => typeof window.KavachNative !== 'undefined';
 const nativeRequests = new Map();
@@ -91,21 +92,53 @@ async function api(path,method='GET',data) {
   if (native()) {
     return new Promise((resolve,reject) => {const id=crypto.randomUUID();const timer=setTimeout(()=>{nativeRequests.delete(id);reject(new Error('The server did not respond. Check your connection.'));},40000);nativeRequests.set(id,{resolve,reject,timer});window.KavachNative.request(id,path,method,data ? JSON.stringify(data):'');});
   }
-  const response = await fetch(path,{method,headers:{'Content-Type':'application/json',...(state.token ? {Authorization:`Bearer ${state.token}`}:{})},body:data ? JSON.stringify(data):undefined,signal:AbortSignal.timeout(35000)});
-  const value=await response.json();if(!response.ok) throw Object.assign(new Error(value.error || 'Request failed.'),{status:response.status});return value;
+  const response = await fetch(path,{method,credentials:'same-origin',headers:{'Content-Type':'application/json',...(state.token ? {Authorization:`Bearer ${state.token}`} : {}),...(state.csrfToken && method!=='GET' ? {'X-CSRF-Token':state.csrfToken} : {})},body:data ? JSON.stringify(data):undefined,signal:AbortSignal.timeout(35000)});
+  const value=await response.json();if(!response.ok){if(response.status===401&&state.account&&!(method==='POST'&&['/api/v1/sessions','/api/v1/recovery'].includes(path)))state.sessionExpired=true;throw Object.assign(new Error(value.error || 'Request failed.'),{status:response.status});}return value;
 }
 function persist() {
   if(state.token && !native()) localStorage.setItem('kavach.session',JSON.stringify({token:state.token,role:state.role}));else localStorage.removeItem('kavach.session');
   if(native()) window.KavachNative.configure(state.server,state.token,state.role);
 }
 async function refresh(redraw=true) {
+  const generation=identityGeneration;
   try {
-    state.health=await api('/api/health');
-    if(state.mode==='live' && state.token){state.family=await api('/api/state');state.role=state.family.role;if(native()) window.KavachNative.syncPolicy(JSON.stringify(state.family));}
+    if(state.account){const me=await api('/api/v1/me');if(generation!==identityGeneration)return;state.accountFamilyId=me.familyId;state.csrfToken=me.csrfToken;}
+    const health=await api('/api/health');if(generation!==identityGeneration)return;state.health=health;
+    if(state.mode==='live' && (state.token || state.accountFamilyId)){const family=await api('/api/state');if(generation!==identityGeneration)return;state.family=family;state.role=family.role;if(native()) window.KavachNative.syncPolicy(JSON.stringify(family));}
+    else if(state.account)state.family=null;
     state.lastSynced=Date.now();state.syncError='';state.sessionExpired=false;
-  } catch(e){state.syncError=e.message;if(e.status===401)state.sessionExpired=true;}
+  } catch(e){if(generation!==identityGeneration)return;state.syncError=e.message;if(e.status===401)state.sessionExpired=true;}
   state.loading=false;
   if(redraw)render();
+}
+function useAccount(value) {
+  identityGeneration++;
+  state.account=value.account;state.accountFamilyId=value.familyId;state.csrfToken=value.csrfToken;
+  state.token='';state.family=null;state.code='';state.mode='live';state.role='parent';state.result=null;
+  state.error='';state.syncError='';state.sessionExpired=false;state.sessions=[];state.sessionsLoaded=false;persist();
+}
+function entryPage(view) {
+  state.entry=view;state.error='';state.recoveryCode='';render();$('#page-title')?.focus();
+}
+function accountEntry() {
+  const view=state.entry;
+  const form=['login','register','recover'].includes(view);
+  const title={loading:'Opening your family space',welcome:'A calmer way to stay connected.',login:'Welcome back',register:'Create your parent account',recover:'Recover your account',recovery:'Keep your recovery code safe',unavailable:'We couldn’t open Kavach'}[view];
+  const intro={loading:'Checking your sign-in…',welcome:'Understand what needs attention. Make space for the conversations that matter.',login:'Sign in to your family space.',register:'Choose a username and a long password. No email or teen contact details needed.',recover:'Use your saved recovery code to set a new password. All existing sign-ins will end.',recovery:'Save this code somewhere private. You’ll need it if you forget your password. It is shown only once.',unavailable:'Check your connection and try again.'}[view];
+  return `<main id="main" class="entry-layout" tabindex="-1"><div class="entry-story"><a class="brand" href="#" ${view==='recovery'?'':'data-entry="welcome"'}><img src="icon.svg" alt="">kavach.</a>${illustration('conversation')}<p>Small steps.<br>Better conversations.</p><span>Private messages stay off the parent dashboard.</span></div><section class="entry-panel"><div class="entry-content"><span class="eyebrow">Family online safety</span><h1 id="page-title" tabindex="-1">${title}</h1><p class="entry-intro">${intro}</p>${state.error?`<p class="inline-error" role="alert">${esc(state.error)}</p>`:''}
+    ${view==='welcome'?`<div class="entry-actions"><button class="button" data-entry="register">Create parent account</button><button class="button secondary" data-entry="login">Sign in</button><button class="text-button" data-action="explore-demo">Explore an example family</button><button class="text-button" data-action="join-teen">Set up as a teen</button></div><p class="end-note">Academic pilot · Use made-up examples for testing.</p>`:''}
+    ${form?`<form id="account-form" data-kind="${view}"><div class="field"><label for="account-username">Username</label><input class="input" id="account-username" name="username" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,63}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-help"><small id="username-help">3–64 letters, numbers, dots, hyphens or underscores. Start with a letter or number.</small></div>${view==='recover'?`<div class="field"><label for="account-recovery">Recovery code</label><input class="input" id="account-recovery" name="recoveryCode" required maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false"></div>`:''}<div class="field"><label for="account-password">${view==='recover'?'New password':'Password'}</label><input class="input" type="password" id="account-password" name="password" required minlength="15" maxlength="128" autocomplete="${view==='login'?'current-password':'new-password'}" aria-describedby="password-help"><small id="password-help">15–128 characters. A long phrase works well.</small></div><div class="inline-error" id="account-error" role="alert"></div><div class="entry-actions"><button class="button" type="submit">${view==='login'?'Sign in':view==='register'?'Create account':'Reset password'}</button><button class="text-button" type="button" data-entry="${view==='login'?'recover':'login'}">${view==='login'?'Forgot your password?':'Back to sign in'}</button><button class="text-button" type="button" data-entry="welcome">Back to welcome</button></div></form>`:''}
+    ${view==='recovery'?`<code class="recovery-code" id="recovery-code">${esc(state.recoveryCode)}</code><p class="end-note">Recovery codes work once. Recovering your account gives you a replacement code.</p><button class="button mt" data-action="recovery-saved">I’ve saved my code</button>`:''}
+    ${view==='unavailable'?'<button class="button" data-action="retry-entry">Try again</button>':''}
+    </div></section></main>`;
+}
+function accountSettings() {
+  if(!state.account)return native()?'':`<section class="card"><div class="card-head"><h2>Parent account</h2>${icon('lock')}</div><div class="card-body"><p>Save your family connection across browsers with a parent account.</p><button class="button" data-entry="register">Create parent account</button><button class="text-button" data-entry="login">Sign in</button></div></section>`;
+  if(state.sessionExpired)return `<section class="card"><div class="card-head"><h2>Parent account</h2></div><div class="card-body"><p>Sign in again to access your family.</p><button class="button" data-entry="login">Sign in</button></div></section>`;
+  return `<section class="card"><div class="card-head"><div><h2>Your account</h2><p>${esc(state.account.username)}</p></div>${icon('lock')}</div><div class="card-body"><p>Your account keeps your parent role across browsers. Keep your recovery code private.</p><button class="button secondary" data-action="load-sessions">${state.sessionsLoaded?'Refresh sign-ins':'Manage sign-ins'}</button>${state.sessionsLoaded?`<ul class="session-list">${state.sessions.map(s=>`<li><div><strong>${s.current?'This sign-in':'Another sign-in'}</strong><small>Started ${esc(new Date(s.created).toLocaleString('en-IN'))}</small><small>Expires ${esc(new Date(s.expires).toLocaleDateString('en-IN'))}</small></div>${s.current?badge('Current','mint'):`<button class="text-button danger-text" data-revoke-session="${esc(s.id)}">Sign out</button>`}</li>`).join('')}</ul>`:''}<div class="mini-divider"></div><button class="text-button" data-action="sign-out">Sign out of this browser</button></div></section>`;
+}
+function emptyFamily() {
+  return `<section class="status-panel feature-panel"><div class="feature-message"><span class="status-symbol">${icon('heart')}</span><div class="status-copy"><span class="feature-label">Your family space</span><h2>Let’s connect your family</h2><p>Start together on the teen’s device, then enter their one-time code here.</p><button class="button feature-action" data-page="settings">Connect teen’s device</button></div></div>${illustration('pairing')}</section>${setupChecklist()}<section class="tip-card spaced"><h2>Get comfortable before you connect</h2><p>Read a guide together and talk about what you’ll share.</p><button class="text-button" data-page="learn">Explore family guides</button></section>`;
 }
 function syncLabel() {
   return state.lastSynced ? `Last updated ${time(state.lastSynced).toLowerCase()}.` : 'Not updated yet.';
@@ -123,9 +156,9 @@ function shell(content) {
   return `<div class="shell">
     <aside class="sidebar"><a class="brand" href="#overview" data-page="overview"><img src="icon.svg" alt="">kavach.</a><p class="brand-note">Family online safety</p>
       <nav class="nav" aria-label="Main navigation">${links}</nav>
-      <div class="sidebar-bottom"><div class="privacy-note">${icon('lock')}<p>Safety summaries, with your family's privacy in mind.</p></div><div class="profile"><div class="avatar ${state.role==='child'?'teen':''}" aria-hidden="true">${role[0]}</div><div><strong>${role} space</strong><small>${state.mode==='demo'?'Example family':state.sessionExpired?'Reconnect needed':'Paired session'}</small></div></div></div>
+      <div class="sidebar-bottom"><div class="privacy-note">${icon('lock')}<p>Safety summaries, with your family's privacy in mind.</p></div><div class="profile"><div class="avatar ${state.role==='child'?'teen':''}" aria-hidden="true">${role[0]}</div><div><strong>${role} space</strong><small>${state.mode==='demo'?'Example family':state.sessionExpired?'Reconnect needed':state.account?esc(state.account.username):'Paired session'}</small></div></div></div>
     </aside>
-    <div class="workspace"><header class="topbar"><a class="brand mobile-brand" href="#overview" data-page="overview"><img src="icon.svg" alt="">kavach.</a><span class="section-name">${label}</span><div class="top-actions ${state.mode==='demo'?'demo-actions':''}">${badge(state.mode==='demo'?'Academic demo':'Connected pilot','outline')}${state.mode==='demo'?`<div class="role-switch" role="group" aria-label="Preview perspective"><span>Preview as</span>${[['parent','Parent'],['child','Teen']].map(([id,name])=>`<button data-role="${id}" class="${state.role===id?'selected':''}" aria-pressed="${state.role===id}">${name}</button>`).join('')}</div>`:`<span class="session-role">${role} space</span>`}</div></header>
+    <div class="workspace"><header class="topbar"><a class="brand mobile-brand" href="#overview" data-page="overview"><img src="icon.svg" alt="">kavach.</a><span class="section-name">${label}</span><div class="top-actions ${state.mode==='demo'?'demo-actions':''}">${badge(state.mode==='demo'?'Academic demo':state.account&&!state.accountFamilyId?'Getting started':'Connected pilot','outline')}${state.mode==='demo'?`<div class="role-switch" role="group" aria-label="Preview perspective"><span>Preview as</span>${[['parent','Parent'],['child','Teen']].map(([id,name])=>`<button data-role="${id}" class="${state.role===id?'selected':''}" aria-pressed="${state.role===id}">${name}</button>`).join('')}</div>`:`<span class="session-role">${role} space</span>`}</div></header>
     <main class="content" id="main" tabindex="-1">${state.page==='lab'?'<button class="text-button back-link" data-page="learn">Back to Guides</button>':''}${heading()}${state.mode==='demo'&&state.page!=='overview'?`<div class="demo-strip"><span><strong>Example family.</strong> Example activity only. No device is being monitored.</span><button class="text-button" data-page="settings">Set up your family</button></div>`:''}${state.page==='overview'?'':connectionNotice()}${state.error&&state.page!=='lab'?`<div class="inline-error action-error" role="alert">${esc(state.error)}</div>`:''}${content}<footer class="page-footer"><span>Kavach · Academic pilot</span><span>Family online safety · India</span></footer></main></div>
     <nav class="mobile-nav" aria-label="Mobile navigation">${links}</nav></div>`;
 }
@@ -152,6 +185,7 @@ function setupChecklist() {
   return `<section class="card setup-card"><div class="card-head setup-intro"><div><h2>${demo?'Get started in three steps':'Your setup checklist'}</h2><p>Set up together, using both devices.</p><div class="setup-progress">${badge(`${steps.filter(s=>s.done).length} of 3 confirmed`,'outline')}</div></div>${illustration('pairing')}</div><ol class="setup-list">${steps.map((s,i)=>`<li><button data-page="${s.page}"><span class="setup-number ${s.done?'done':''}">${s.done?icon('check'):i+1}</span><span><strong>${s.title}</strong><small>${s.text}</small></span>${icon('chevron')}</button></li>`).join('')}</ol></section>`;
 }
 function overview() {
+  if(state.account&&!state.accountFamilyId&&!state.syncError)return emptyFamily();
   const list=events(), pending=pendingEvents(), demo=state.mode==='demo', f=state.family;
   const ready=demo||!!f;
   let status,description,button,target,symbol='info';
@@ -168,6 +202,7 @@ function overview() {
 }
 function empty(title,desc) {return `<div class="result-empty"><div class="empty-art">${icon('leaf')}</div><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>`;}
 function activity() {
+  if(state.account&&!state.accountFamilyId&&!state.syncError)return `<section class="card">${empty('No family connected yet','Connect the teen’s device to start sharing safety summaries.')}<div class="card-body"><button class="button" data-page="settings">Connect your family</button></div></section>`;
   const list=events(), ready=state.mode==='demo'||!!state.family;
   const filtered=list.filter(e=>(state.filter==='all'||(state.filter==='pending'?e.category!=='clear'&&e.status!=='reviewed':e.status==='reviewed'))&&(state.category==='all'||(state.category==='uncertain'?e.uncertain:e.category===state.category)));
   const categories=[['all','All categories'],['dark_pattern','Buying pressure'],['cyberbullying','Hurtful messages'],['grooming','Boundaries'],['privacy','Personal information'],['uncertain','Needs context'],['clear','No listed concern']];
@@ -185,6 +220,7 @@ function lab() {
 }
 function toggle(name,label,description,on,disabled=false) {return `<div class="setting-row"><div class="setting-copy"><strong>${label}</strong><p>${description}</p></div><button class="toggle ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${label}" data-toggle="${name}" ${disabled?'disabled':''}></button></div>`;}
 function agreement() {
+  if(state.account&&!state.accountFamilyId&&!state.syncError)return `<section class="card">${empty('Connect your family first','Then review sharing choices and approve independently on each device.')}<div class="card-body"><button class="button" data-page="settings">Connect your family</button></div></section>`;
   if(state.mode==='live'&&!state.family)return `<section class="card"><div class="card-head"><h2>${state.loading?'Loading agreement':'Agreement unavailable'}</h2></div><div class="card-body"><p>Sharing settings and approvals will appear when family information is available.</p></div></section>`;
   const f=state.family;const p=policy();const childOk=state.mode==='demo'?state.demoChildOk:f?.childApproved;const parentOk=state.mode==='demo'?state.demoParentOk:f?.parentApproved;
   return `<div class="notice agreement-banner">${icon('heart')}<div><strong>Review and approve together</strong><p>Changing a sharing setting requires approval from both of you again. Either of you can pause checks.</p></div></div><div class="two-col"><section class="card"><div class="card-head"><h2>Your sharing settings</h2>${badge(state.mode==='demo'?'Example agreement':`Revision ${f?.revision || '—'}`,'outline')}</div><div class="card-body"><p class="age-label">Age group</p><div class="age-selector">${[['13–15','More guided support'],['16–17','More teen-led discussion']].map(([age,desc])=>`<button class="age-option ${(f?.age||state.age)===age?'active':''}" aria-pressed="${(f?.age||state.age)===age}" data-age="${age}" ${state.mode==='live'?'disabled':''}><strong>${age} years</strong><small>${desc}</small></button>`).join('')}</div><div class="notice">${icon('leaf')}<span>${(f?.age||state.age)==='16–17'?'For older teens: let the teen lead reviews and choose how to discuss concerns.':'For younger teens: review settings together and practise asking for help.'} Both groups share the same minimal alert data; age never unlocks private transcripts.</span></div>${toggle('shareUncertain','Share uncertain findings','Low confidence checks reach the parent, clearly labelled as needing context.',true,true)}${toggle('cloudAnalysis','Allow cloud text processing','Captured text may include private messages. It is sent to the configured AI provider, not to the parent.',p.cloudAnalysis,state.mode==='live'&&!f)}${toggle('visualAnalysis','Allow screen image analysis','Images can reveal sensitive content. Enable only for synthetic academic demonstrations.',p.visualAnalysis,state.mode==='live'&&!f)}${toggle('transcripts','Share private conversations','Full messages and screen images are never available to the parent dashboard.',false,true)}<p class="end-note">All supported concerns are shared, including checks that need more context.</p></div></section><div class="side-stack agreement-stack"><section class="card"><div class="card-head"><h2>Approval from both of you</h2>${icon('check')}</div><div class="card-body"><div class="approval"><div class="avatar teen">T</div><div><strong>Teen approval</strong><small>Agrees to this revision</small></div>${badge(childOk?'Agreed':'Pending',childOk?'mint':'amber')}</div><div class="approval"><div class="avatar">P</div><div><strong>Parent approval</strong><small>Agrees to this revision</small></div>${badge(parentOk?'Agreed':'Pending',parentOk?'mint':'amber')}</div><div class="form-actions mt"><button class="button" data-action="approve" ${state.mode==='live'&&!f?'disabled':''}>${icon('check')}Agree as ${state.role==='child'?'teen':'parent'}</button><button class="button secondary" data-action="revoke" ${state.mode==='live'&&!f?'disabled':''}>Withdraw approval</button></div><p class="end-note">${state.mode==='demo'?'Use Preview as to demonstrate both approvals.':'Each person approves from their own paired session.'} Academic acknowledgements are not verified parental consent or identity verification.</p></div></section><section class="card"><div class="card-head"><h2>Participation</h2></div><div class="card-body"><p>${(state.mode==='demo'?state.demoPaused:f?.paused)?'Safety checks are paused.':'Either person can pause checks or withdraw approval.'}</p><button class="button secondary" data-action="pause" ${state.mode==='live'&&!f?'disabled':''}>${(state.mode==='demo'?state.demoPaused:f?.paused)?'Resume checks':'Pause checks'}</button><p class="end-note">Resuming still requires both current approvals.</p></div></section><section class="card"><div class="card-head"><h2>Your privacy</h2>${icon('lock')}</div><div class="card-body"><ul class="agreement-terms"><li>Protection is visible. There is no hidden monitoring mode.</li><li>Parents receive categories and generic guidance, not private content.</li><li>Neither age group shares transcripts. Review habits change with age.</li><li>Cloud providers receive submitted content when enabled; their terms still apply.</li><li>Either person can pause. Revoking consent clears the device’s pending queue on its next sync.</li><li>Shared alerts expire after seven days.</li></ul></div></section></div></div>`;
@@ -195,12 +231,13 @@ function learn() {
 function connectionForms() {
   const parent=`<div class="connection-step"><span class="step-number">${icon('link')}</span><div><strong>On the parent’s device</strong><p>Enter the code shown on the teen’s device to connect your family.</p></div></div><form id="pair-form"><div class="field"><label for="pair-code">8-digit pairing code</label><input id="pair-code" class="input" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required placeholder="Enter 8 digits" autocomplete="off" aria-describedby="pair-help${state.pairError?' pair-error':''}" ${state.pairError?'aria-invalid="true"':''}><small id="pair-help">Each code can be used once and expires after 10 minutes.</small>${state.pairError?`<div id="pair-error" class="inline-error" role="alert">${esc(state.pairError)}</div>`:''}</div><button class="button" type="submit">${icon('link')}Connect as parent</button></form>`;
   const teen=`<div class="connection-step"><span class="step-number">${icon('phone')}</span><div><strong>On the teen’s device</strong><p>Create a family space first. You’ll get a code to enter on the parent’s device.</p></div></div><div class="field"><label for="create-age">Teen’s age group</label><div class="select-wrap"><select id="create-age"><option value="13–15">13–15 years</option><option value="16–17">16–17 years</option></select>${icon('chevron')}</div></div><button class="button secondary" data-action="create-family">${icon('shield')}Create teen session</button>`;
+  if(state.account)return state.sessionExpired?'<p>Sign in again to connect your family.</p><button class="button" data-entry="login">Sign in</button>':parent;
   return state.role==='parent'?parent+'<div class="mini-divider"></div>'+teen:teen+'<div class="mini-divider"></div>'+parent;
 }
 function settings() {
   const n=native()&&state.role==='child'?state.nativeStatus:null;
   const demo=state.mode==='demo',f=state.family;
-  return `<div class="settings-grid"><section class="card"><div class="card-head"><div><h2>Connect devices</h2><p>Use a one-time code to pair separate teen and parent sessions.</p></div>${icon('link')}</div><div class="card-body">${demo||state.sessionExpired?connectionForms():!f?'<p>Family information is unavailable. Use Try again to reconnect.</p>':`<div class="notice">${icon('check')}<span>Connected as <strong>${state.role==='child'?'teen':'parent'}</strong>. Your role is tied to this device’s session.</span></div>${state.code?`<p class="end-note">Enter this code on the parent's device. It can be used once and expires 10 minutes after creation.</p><div class="code-display" aria-label="Pairing code">${esc(state.code)}</div>`:''}<div class="kv"><span>Parent connection</span><strong>${f.parentPaired?'Paired':'Waiting for pairing'}</strong></div><div class="kv"><span>Age group</span><strong>${esc(f.age)}</strong></div><div class="kv"><span>Agreement</span><strong>${f.childApproved&&f.parentApproved?'Both approved':'Needs approval'}</strong></div><div class="form-actions mt"><button class="button" data-page="agreement">Review agreement</button><button class="text-button" data-action="disconnect">Disconnect this device</button></div>`}<details id="development-details"><summary>Development connection details</summary>${native()?`<div class="field"><label for="server-url">Pilot server URL</label><input class="input" id="server-url" type="url" value="${esc(state.server)}" aria-describedby="server-help" placeholder="http://10.0.2.2:8787"><small id="server-help">Emulator: 10.0.2.2. Physical device: your computer's LAN IP. HTTP works only in debug builds.</small></div><button class="button secondary" data-action="save-server">Save server address</button>`:'<p class="end-note">This browser connects to the server that serves the app.</p>'}<div class="kv"><span>Analysis engine</span><strong>${state.health?engineName(state.health.engine):'Unavailable'}</strong></div></details></div></section>
+  return `<div class="settings-grid">${accountSettings()}<section class="card"><div class="card-head"><div><h2>Connect devices</h2><p>Use a one-time code to pair separate teen and parent sessions.</p></div>${icon('link')}</div><div class="card-body">${demo||state.sessionExpired||(state.account&&!state.accountFamilyId)?connectionForms():!f?'<p>Family information is unavailable. Use Try again to reconnect.</p>':`<div class="notice">${icon('check')}<span>Connected as <strong>${state.role==='child'?'teen':'parent'}</strong>. Your role is tied to this device’s session.</span></div>${state.code?`<p class="end-note">Enter this code on the parent's device. It can be used once and expires 10 minutes after creation.</p><div class="code-display" aria-label="Pairing code">${esc(state.code)}</div>`:''}<div class="kv"><span>Parent connection</span><strong>${f.parentPaired?'Paired':'Waiting for pairing'}</strong></div><div class="kv"><span>Age group</span><strong>${esc(f.age)}</strong></div><div class="kv"><span>Agreement</span><strong>${f.childApproved&&f.parentApproved?'Both approved':'Needs approval'}</strong></div><div class="form-actions mt"><button class="button" data-page="agreement">Review agreement</button>${state.account?'':'<button class="text-button" data-action="disconnect">Disconnect this device</button>'}</div>`}<details id="development-details"><summary>Development connection details</summary>${native()?`<div class="field"><label for="server-url">Pilot server URL</label><input class="input" id="server-url" type="url" value="${esc(state.server)}" aria-describedby="server-help" placeholder="http://10.0.2.2:8787"><small id="server-help">Emulator: 10.0.2.2. Physical device: your computer's LAN IP. HTTP works only in debug builds.</small></div><button class="button secondary" data-action="save-server">Save server address</button>`:'<p class="end-note">This browser connects to the server that serves the app.</p>'}<div class="kv"><span>Analysis engine</span><strong>${state.health?engineName(state.health.engine):'Unavailable'}</strong></div></details></div></section>
     <section class="card" id="android-setup"><div class="card-head"><div><h2>Android setup</h2><p>Check permissions on the teen's phone.</p></div>${icon('phone')}</div><div class="card-body"><div class="kv"><span>This device</span><strong>${native()?'Android app':'Browser app'}</strong></div><div class="kv"><span>Teen's service</span><strong>${n?n.enabled?'Enabled on this phone':'Not enabled on this phone':'Check teen’s phone'}</strong></div><div class="kv"><span>Pending encrypted checks</span><strong>${n?n.queued??'Unknown':'Unknown on this device'}</strong></div>${n?`<p class="end-note">${esc(n.message||'No device status available')}</p>`:''}<p class="end-note">The browser does not monitor other apps or verify permissions on a remote phone. Android reads supported visible text; protected screens and some app content are unavailable.</p>${native()&&state.role==='child'?`<div class="form-actions mt"><button class="button secondary" data-action="accessibility">Open permission settings</button><button class="text-button" data-action="native-status">Refresh device status</button></div>`:''}<p class="end-note">Screen images additionally require shared image and cloud permissions. Use synthetic examples for this academic pilot.</p></div></section>
     <section class="card"><div class="card-head"><h2>Your data</h2>${icon('lock')}</div><div class="card-body"><p>Parents receive generic safety summaries. Private messages and images are not included.</p><div class="kv"><span>Shared summary retention</span><strong>7 days</strong></div><div class="kv"><span>Device offline queue</span><strong>Encrypted · up to 24 hours</strong></div><div class="kv"><span>Raw content stored on server</span><strong>No</strong></div><p class="end-note">Cloud providers receive submitted content when enabled. Their retention terms apply; local deletion cannot delete information already handled by a provider.</p><div class="form-actions mt"><button class="button secondary" data-action="export">Export summaries</button><button class="text-button danger-text" data-action="delete-events">Delete summaries</button></div>${!demo?'<div class="mini-divider"></div><button class="text-button danger-text" data-action="delete-family">Delete family and revoke sessions</button>':''}</div></section>
     <section class="card"><div class="card-head"><h2>About Kavach</h2>${badge('v0.1','outline')}</div><div class="card-body"><p>An academic online safety prototype for Indian families with teenagers aged 13–17.</p><p class="end-note">Guides and synthetic examples support conversations about online safety. Model results may be wrong or miss concerns. This pilot has no verified guardian identity or guaranteed emergency delivery.</p><button class="text-button mt" data-page="learn">Explore guides</button><details id="model-details"><summary>About the example checks</summary><p class="end-note">Text examples use a small Naive Bayes model trained on synthetic data, combined with rules. Cloud text and image analysis needs a server-side Gemini key. Synthetic evaluation does not establish real-world accuracy.</p></details></div></section></div>`;
@@ -215,6 +252,7 @@ function focusKey(el) {
   return null;
 }
 function render() {
+  if(state.entry!=='app'){navObserver?.disconnect();$('#app').innerHTML=accountEntry();return;}
   const focused=document.activeElement,key=focusKey(focused);
   const selection=focused?.matches('input[type="text"],input:not([type]),textarea')?[focused.selectionStart,focused.selectionEnd]:null;
   const drafts=['pair-code','server-url','create-age'].map(id=>[id,document.getElementById(id)?.value]);
@@ -263,6 +301,18 @@ async function action(name) {
   try {
     if(name==='close-modal'){closeModal();return;}
     if(name==='clear-filters'){state.filter='all';state.category='all';render();return;}
+    if(name==='explore-demo'||name==='join-teen'){
+      identityGeneration++;
+      state.account=null;state.csrfToken='';state.accountFamilyId=null;state.family=null;state.token='';state.mode='demo';state.role=name==='join-teen'?'child':'parent';persist();state.entry='app';navigate(name==='join-teen'?'settings':'overview');return;
+    }
+    if(name==='recovery-saved'){state.recoveryCode='';state.entry='app';state.page='overview';await refresh();$('#page-title').focus();return;}
+    if(name==='retry-entry'){await bootstrap();return;}
+    if(name==='load-sessions'){state.sessions=(await api('/api/v1/sessions')).sessions;state.sessionsLoaded=true;}
+    if(name==='sign-out'){
+      if(!state.sessionExpired)await api('/api/v1/sessions/current','DELETE');
+      identityGeneration++;
+      state.account=null;state.csrfToken='';state.accountFamilyId=null;state.family=null;state.token='';state.sessionExpired=false;state.sessions=[];state.sessionsLoaded=false;persist();entryPage('welcome');return;
+    }
     if(name==='refresh'){await refresh(false);toast(state.syncError?'Still unable to connect. Please check your connection.':'Family information updated.');}
     if(name==='remove-image'){state.image=null;render();return;}
     if(name==='create-family'){
@@ -293,7 +343,12 @@ async function action(name) {
 }
 
 document.addEventListener('click',async event=>{
-  const el=event.target.closest('button, a[data-page]');if(!el||el.disabled)return;
+  const el=event.target.closest('button, a[data-page], a[data-entry]');if(!el||el.disabled)return;
+  if(el.dataset.entry){event.preventDefault();if(!state.mutating)entryPage(el.dataset.entry);return;}
+  if(el.dataset.revokeSession){
+    if(state.mutating)return;state.mutating=true;el.disabled=true;
+    try{await api(`/api/v1/sessions/${encodeURIComponent(el.dataset.revokeSession)}`,'DELETE');state.sessions=(await api('/api/v1/sessions')).sessions;render();toast('The other sign-in has ended.');}catch(e){state.error=e.message;render();}finally{state.mutating=false;}return;
+  }
   if(el.dataset.page){event.preventDefault();navigate(el.dataset.page);return;}
   if(el.dataset.role && state.mode==='demo'){state.role=el.dataset.role;render();return;}
   if(el.dataset.filter){state.filter=el.dataset.filter;render();return;}
@@ -319,12 +374,23 @@ document.addEventListener('click',async event=>{
       else{state.family=await api('/api/policy','POST',{...policy(),[key]:!policy()[key],revision:state.family.revision});if(native())window.KavachNative.syncPolicy(JSON.stringify(state.family));}
       render();toast('Setting changed. Both people need to approve this revision.');}catch(e){state.error=e.message;render();}finally{state.mutating=false;el.disabled=false;}return;
   }
-  if(el.dataset.confirm){if(state.mutating)return;state.mutating=true;el.disabled=true;const kind=el.dataset.confirm;try{if(state.mode==='live')await api(kind==='family'?'/api/family':'/api/events','DELETE');else state.demoEvents=[];if(kind==='family'){state.token='';state.family=null;state.mode='demo';state.role='parent';state.code='';state.sessionExpired=false;state.syncError='';persist();}else if(state.mode==='live')await refresh(false);state.result=null;closeModal();render();toast(kind==='family'?'Family deleted and both sessions revoked.':'Safety summaries deleted.');}catch(e){$('#confirmation-error').textContent=e.message;}finally{state.mutating=false;el.disabled=false;}return;}
+  if(el.dataset.confirm){if(state.mutating)return;state.mutating=true;el.disabled=true;const kind=el.dataset.confirm;try{if(state.mode==='live')await api(kind==='family'?'/api/family':'/api/events','DELETE');else state.demoEvents=[];if(kind==='family'){state.token='';state.family=null;state.mode=state.account?'live':'demo';state.accountFamilyId=null;state.role='parent';state.code='';state.sessionExpired=false;state.syncError='';persist();}else if(state.mode==='live')await refresh(false);state.result=null;closeModal();render();toast(kind==='family'?'Family deleted and both sessions revoked.':'Safety summaries deleted.');}catch(e){$('#confirmation-error').textContent=e.message;}finally{state.mutating=false;el.disabled=false;}return;}
   if(el.dataset.action){if(state.mutating)return;state.mutating=true;el.disabled=true;try{await action(el.dataset.action);}finally{state.mutating=false;el.disabled=false;}}
 });
 document.addEventListener('submit',async event=>{
+  if(event.target.id==='account-form'){
+    event.preventDefault();if(state.mutating)return;state.mutating=true;
+    const form=event.target,kind=form.dataset.kind,button=form.querySelector('[type="submit"]');button.disabled=true;
+    const values=Object.fromEntries(new FormData(form));
+    try{
+      const value=await api(kind==='login'?'/api/v1/sessions':kind==='register'?'/api/v1/accounts':'/api/v1/recovery','POST',values);
+      form.reset();useAccount(value);state.recoveryCode=value.recoveryCode||'';state.entry=value.recoveryCode?'recovery':'app';state.page='overview';
+      if(!value.recoveryCode)await refresh(false);render();$('#page-title').focus();
+    }catch(e){$('#account-error').textContent=e.message;button.disabled=false;}
+    finally{values.password='';values.recoveryCode='';state.mutating=false;}return;
+  }
   if(event.target.id==='analysis-form'){event.preventDefault();await runAnalysis();}
-  if(event.target.id==='pair-form'){event.preventDefault();if(state.mutating)return;state.mutating=true;state.pairError='';const b=event.target.querySelector('button');b.disabled=true;try{const r=await api('/api/pair','POST',{code:$('#pair-code').value.trim()});state.token=r.token;state.role='parent';state.mode='live';state.family=r.state;state.result=null;state.sessionExpired=false;state.error='';persist();await refresh(false);render();toast('Family connected. Review and approve the agreement together.');}catch(e){state.pairError=e.message;render();}finally{state.mutating=false;b.disabled=false;}}
+  if(event.target.id==='pair-form'){event.preventDefault();if(state.mutating)return;state.mutating=true;state.pairError='';const b=event.target.querySelector('button');b.disabled=true;try{const r=await api('/api/pair','POST',{code:$('#pair-code').value.trim()});state.token=state.account?'':r.token;state.role='parent';state.mode='live';state.family=r.state;state.result=null;state.sessionExpired=false;state.error='';persist();await refresh(false);render();toast('Family connected. Review and approve the agreement together.');}catch(e){state.pairError=e.message;render();}finally{state.mutating=false;b.disabled=false;}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='sample-text'){state.labText=e.target.value;state.selectedSample='';}});
 document.addEventListener('change',async event=>{
@@ -339,5 +405,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Tab'){const controls=[...$('#modal').querySelectorAll('button:not(:disabled),a,input,select,textarea,summary,[tabindex="0"]')].filter(el=>el.getClientRects().length);const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
 });
 if(native()){try{state.nativeStatus=JSON.parse(window.KavachNative.status());const c=JSON.parse(window.KavachNative.getConfig());if(c.server)state.server=c.server;if(c.token){state.token=c.token;state.role=c.role;state.mode='live';}persist();}catch{}}
-render();refresh(true);
-setInterval(async()=>{if(state.mode==='live'&&!state.busy&&!state.mutating){await refresh(false);if(native())try{state.nativeStatus=JSON.parse(window.KavachNative.status());}catch{}if(['overview','activity','agreement'].includes(state.page)&&$('#modal').hidden)render();}},15000);
+async function bootstrap() {
+  if(native()){state.entry='app';render();await refresh();return;}
+  state.entry='loading';state.error='';render();
+  try{const value=await api('/api/v1/me');useAccount(value);state.entry='app';await refresh();}
+  catch(e){if(e.status===401){state.entry=state.token?'app':'welcome';if(state.token)await refresh(false);}else{state.entry='unavailable';state.error=e.message;}render();}
+}
+bootstrap();
+setInterval(async()=>{if(state.entry==='app'&&state.mode==='live'&&!state.busy&&!state.mutating){await refresh(false);if(native())try{state.nativeStatus=JSON.parse(window.KavachNative.status());}catch{}if(['overview','activity','agreement'].includes(state.page)&&$('#modal').hidden)render();}},15000);

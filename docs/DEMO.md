@@ -2,6 +2,8 @@
 
 ## Five-minute browser demonstration
 
+Start at `http://127.0.0.1:8787` and choose **Explore an example family**. Parent account setup/recovery is a separate flow; its implementation and checks are recorded in [Implementation](IMPLEMENTATION.md).
+
 1. **0:00–0:35 — Problem.** Explain that children need support against manipulation and harassment, but support should not require parents to read every message. State this is a synthetic academic demonstration.
 2. **0:35–1:10 — Overview.** Show the parent view. Open an alert. Explain that the summary uses fixed guidance and contains no source message or image. Mark it as reviewed, show the updated count, and use the Reviewed filter to find it again. Undo is available in the summary.
 3. **1:10–2:00 — ML.** Open Try a safety check, choose the Hinglish boundaries example and run it. Switch to teen view to show the recommended action. Explain that local inference uses trained Naive Bayes plus rules, not a GPU model or validated abuse detector.
@@ -28,7 +30,7 @@ Requires a server-side Gemini key, shared cloud/image permission and the teen ro
 
 ## Physical-device acceptance checklist
 
-- [ ] APK built successfully; record build toolchain and APK hash.
+- [x] Debug APK built successfully with Gradle 8.14.8/JDK 21/API 35. SHA-256: `a4b63ff0d18ac9a8d8709b3af0d6f3cb571379e453c82735a103181edf085aa4` (26 November 2026; rebuilds may change the hash).
 - [ ] Installs on Android 11+ and opens offline-bundled UI.
 - [ ] Notifications visible before capture begins; disabled notifications stop capture.
 - [ ] Parent role cannot capture or submit analysis.

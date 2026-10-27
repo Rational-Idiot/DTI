@@ -4,7 +4,7 @@ Draft · 26 November 2026.
 
 Kavach is moving from a working academic prototype toward a persistent parent-and-teen app with a supporting service. The intended experience is a family space where people understand what is shared, review possible online concerns and retain control over participation. The current browser design is the visual foundation for both web and Android.
 
-This blueprint defines a proposed product and engineering direction for refinement. It does not authorise a launch, change the running app or establish the final feature scope. Clearer product instructions are still expected; unresolved choices are collected in [Decisions](DECISIONS.md).
+The user has authorised starting the listed implementation phases. This blueprint retains the target direction; [Implementation](IMPLEMENTATION.md) distinguishes delivered slices from planned work. It does not establish final hosted scope or authorise a launch. Unresolved choices and working local defaults are collected in [Decisions](DECISIONS.md).
 
 ## Start here
 
@@ -16,6 +16,7 @@ This blueprint defines a proposed product and engineering direction for refineme
 | [Data and API contracts](DATA_API.md) | What is stored, who can access it, and what are the proposed service boundaries? |
 | [Delivery roadmap](ROADMAP.md) | What should be built first, and what evidence is needed before the next phase? |
 | [Decisions](DECISIONS.md) | What is carried forward, what is provisional, and what needs product direction? |
+| [Implementation record](IMPLEMENTATION.md) | Which phases have started, which contracts exist, and what remains? |
 
 The existing [architecture](ARCHITECTURE.md) describes implemented code and routes. [DESIGN.md](../DESIGN.md) describes the shared visual system. [Verification](VERIFICATION.md) records observed results. The platform proposals below do not supersede those implementation records.
 
@@ -23,14 +24,14 @@ The existing [architecture](ARCHITECTURE.md) describes implemented code and rout
 
 | Area | Current foundation | Platform work proposed |
 | --- | --- | --- |
-| Browser app | Five consistent destinations, parent/teen demo, shared design, accessible review flows | Durable sign-in, onboarding, account recovery and device management |
-| Android | Java WebView source, shared web assets, capture and encrypted queue source | Compilation, device evidence, permission onboarding and release hardening |
-| Family connection | One parent and one teen session paired through a one-time code | Account-backed membership, explicit device binding and reconnect flows |
+| Browser app | Shared design, welcome/empty states, durable parent accounts, recovery and session management | Full relationship/device onboarding and remaining lifecycle flows |
+| Android | Java WebView, shared assets, capture/queue source; debug APK compilation verified | Physical-device evidence, permission onboarding and release hardening |
+| Family connection | One parent/teen code exchange; signed-in parent account reconnects to its family | Invitation renewal/cancellation, explicit device binding and replacement flows |
 | Participation | Revisioned agreement, separate approvals, pause and withdrawal | Per-teen agreement records, recovery/replacement rules and lifecycle audit |
 | Safety summaries | Generic categories/advice, uncertainty and persistent parent review/undo | Bounded pagination, consistent review conflicts and reliable cross-device updates |
 | Analysis | Synthetic text classifier; optional cloud integration | Independent quality evaluation, explicit capability routing and operational controls |
 | Delivery | Open dashboards poll every 15 seconds | Optional private push notifications with retries and delivery state |
-| Persistence | Local SQLite families and events | Migration-backed identity, membership, device and lifecycle storage |
+| Persistence | Versioned SQLite migrations, accounts, expiring sessions, families and events | Device, membership and lifecycle records for later slices |
 | Service operation | Local Node process and automated tests | Isolated environments, deployment, backup/restore, observability and support procedures |
 
 Browser flows have been tested. Android capture and actual provider inference remain unverified as recorded in [Verification](VERIFICATION.md). A visual prototype becoming more complete does not establish a deployable monitoring service.

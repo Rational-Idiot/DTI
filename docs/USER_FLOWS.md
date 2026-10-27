@@ -2,7 +2,7 @@
 
 Draft · 26 November 2026 · [Blueprint](PLATFORM.md).
 
-These proposed journeys expand the existing app into an account-backed experience. They define the actor, successful outcome and recovery path before new screens are implemented. The parent-first invitation journey is a working proposal; the current prototype starts from a teen session.
+These journeys describe the target account-backed experience. Parent entry, recovery, empty Home and account-linked teen-first pairing are implemented as recorded in [Implementation](IMPLEMENTATION.md). The parent-first invitation journey remains a proposal; device replacement and later lifecycle work are pending.
 
 ## Screen structure
 
@@ -21,7 +21,7 @@ Sign-in, invitations and first-time onboarding precede the main shell. They reta
 Requirements: P-01, P-02, P-12.
 
 1. A visitor sees a brief explanation, “Create account”, “Sign in” and “Explore an example”.
-2. The parent completes the chosen identity method. Email, phone, passkeys and provider choice remain decision D-03; do not implement a mixture by assumption.
+2. The local implementation uses a username, password and saved single-use recovery code under D-03. A hosted identity method remains open.
 3. The service establishes an authenticated session and shows an empty family state.
 4. The parent can start family setup, see connected sessions and sign out.
 
@@ -39,7 +39,7 @@ Requirements: P-03, P-06. Related decision: D-04.
 
 An invitation must be single-use, revocable and scoped to an intended role. Expiry, reuse, typo, wrong-role and removed-family cases need distinct recovery instructions without exposing another family. Code expiry offers a new invitation, not a bypass. Do not place reusable session credentials inside a QR code or shared URL.
 
-Teen-first setup remains a possible alternative. The choice changes entry screens and recovery behavior, so record it before implementing this flow. A child email address is not assumed to be necessary for pairing.
+The current M2 slice retains teen-first setup under D-04: the teen creates the code and the signed-in parent exchanges it. The parent account is durable; the teen retains a separate session. Renewal/cancellation and explicit relationship confirmation are pending. A child email address is not required for pairing.
 
 ## UF-03 Understand and approve sharing
 

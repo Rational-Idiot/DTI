@@ -36,7 +36,7 @@ The first two actors exist in the prototype. Staff roles and support tooling are
 | P-13 | Practical Guides and contextual explanations | A parent can reach a relevant guide from a summary; model details do not obstruct the recommended next step |
 | P-14 | Operable service and limited support access | A staged release can be rolled back; backup restoration is tested; errors are diagnosable without source-content logging |
 
-P-04, parts of P-06–P-10 and P-13 have prototype implementations. Their platform versions still need identity, device, lifecycle and operational evidence. P-05 has native source but needs device verification.
+P-01/P-02 have a local browser implementation with account recovery and revocable sessions; P-03 has account-linked teen-first pairing. See [Implementation](IMPLEMENTATION.md) for their limits. P-04, parts of P-06–P-10 and P-13 have prototype implementations. Their platform versions still need device, lifecycle and operational evidence. P-05 compiles but needs device verification.
 
 P-12 has a shared source/design baseline and browser evidence; native appearance and device behavior still need verification.
 
