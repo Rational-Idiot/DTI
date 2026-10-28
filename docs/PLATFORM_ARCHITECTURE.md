@@ -2,9 +2,11 @@
 
 Draft target architecture · 26 November 2026 · [Blueprint](PLATFORM.md).
 
-The proposed platform keeps the shared browser/Android interface and evolves the existing Node service into a modular backend with explicit identity, membership, device and participation boundaries. Start with one deployable service and a relational store. Separate components by responsibility before considering separate services or a framework rewrite.
+The platform uses separate browser and native Android interfaces with the same design language and service contracts. **Android will use Kotlin with Jetpack Compose**, as explicitly selected by the user in D-13. The existing Node service evolves into a modular backend with explicit identity, membership, device and participation boundaries. Start with one deployable service and a relational store.
 
 This is a target design. The current WebView, Node and SQLite implementation is described in [Architecture](ARCHITECTURE.md). No hosting provider, identity vendor, database replacement or notification service is selected here.
+
+The Kotlin/Compose direction is approved, but implementation is deferred by the user's current instruction. No Kotlin files, Compose dependencies or build configuration are added at this stage. The existing Java/WebView APK remains the prototype baseline.
 
 The local identity/session module and forward SQLite migrations are now implemented. Parent browsers can reconnect to an account-linked family; explicit membership/device records, outbox and operational modules below remain target work. See [Implementation](IMPLEMENTATION.md) for the concrete boundary.
 
@@ -34,12 +36,15 @@ Only the permitted source-processing path receives submitted text or images. The
 
 | Client | Responsibility | Must not assume |
 | --- | --- | --- |
-| Shared web UI | Navigation, account/family screens, readable state, review controls and Guides | An approval means monitoring is running; a missing response means zero concerns |
-| Android native layer | Secure local credentials, disclosures, local permissions, capture, bounded encrypted queue and platform notifications | The server can instantly revoke an offline cached lease or inspect every screen |
+| Browser UI | Web navigation, account/family screens, readable state, review controls and Guides | An approval means monitoring is running; a missing response means zero concerns |
+| Android UI, planned Kotlin/Compose | Native screens, navigation, accessible state, permission onboarding and participation controls using the shared design specification | Browser layout/code reuse supplies a native Android experience or has verified device behaviour |
+| Android platform services | Secure local credentials, local permissions, capture, bounded encrypted queue and platform notifications; currently Java | The server can instantly revoke an offline cached lease or inspect every screen |
 | Browser live session | Account-backed review and permitted family actions | Browser access supplies cross-app capture or a native device permission observation |
 | Demo | Synthetic examples isolated from live identities and data | Demo approvals or generated summaries establish a real relationship |
 
-Keep one design system and one shared rendering vocabulary. Native functionality remains behind a narrow bridge exposed only to the trusted bundled origin. Any added font, asset or bridge method needs an explicit allowlist change; external pages must not receive that bridge.
+Keep one design specification, including typography, colours, spacing, illustrations, labels and the five primary destinations. The browser implements it with HTML/CSS/JavaScript; Android will implement it with Kotlin/Compose themes and components. Native UI connects to Android state and service boundaries without a JavaScript bridge.
+
+The existing prototype still exposes native functionality through its trusted WebView bridge. Preserve its origin and path allowlists while that prototype remains in use. Those bridge constraints describe current compatibility work, not the target Compose rendering architecture.
 
 ## Backend modules
 

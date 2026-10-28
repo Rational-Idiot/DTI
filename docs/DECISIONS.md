@@ -11,6 +11,7 @@ The user requested documentation first, then authorised starting implementation 
 | Flesh out docs before the next platform build | Product, journeys, contracts and milestone evidence precede new feature implementation |
 | Browser-first visual review | Android build/device work remains a distinct verification step |
 | Same design language across browser and Android | Reuse shared tokens, fonts, illustrations, labels and component behavior |
+| Native Android in Kotlin with Jetpack Compose | Implement Android screens separately from the browser while preserving the shared design; Kotlin implementation is explicitly deferred for now |
 | Parent navigation must be easy and professional | Keep the five-destination shell and readable task-focused flows |
 | The initial design needed more character | Retain the applied deep teal Home panel, Poppins headings, illustrated Guides and mint setup steps as the present visual baseline |
 
@@ -21,7 +22,7 @@ The prototype's minimal parent summaries, separate roles and shared participatio
 | ID | Decision | Working proposal | Why it matters |
 | --- | --- | --- | --- |
 | D-01 | Audience, purpose and first-release geography | Continue the parent/teen, India-first context with synthetic testing initially | Determines onboarding, age handling, support and deployment assessment |
-| D-02 | First-release clients and priority | Android teen client and parent web dashboard; keep shared UI | Avoids promising unsupported iOS/background capture or rebuilding every client at once |
+| D-02 | First-release clients and priority | Android teen client and parent web dashboard; same design language with separate screen implementations; Android stack is selected in D-13 | Avoids promising unsupported iOS/background capture; preserves visual consistency |
 | D-03 | Identity and recovery | Implemented local default: parent username/password plus a single-use recovery code; no external provider; teen retains its separate device session | Hosted identity, relationship verification and lost-code support remain open |
 | D-04 | Family structure and connection order | Implemented local default: one parent/one teen; teen creates an expiring code, signed-in parent exchanges it | Parent-first invitations, renewal/cancellation and additional members remain future work |
 | D-05 | Replacement device and offline lease | Explicit re-pairing and fresh participation confirmation; reassess the current 24-hour lease | Prevents recovered adult credentials or an old phone from silently restoring capture |
@@ -32,6 +33,7 @@ The prototype's minimal parent summaries, separate roles and shared participatio
 | D-10 | Model/provider and quality acceptance | Keep current classifier as a synthetic baseline; no product accuracy claim | Determines permitted cloud routing, independent evaluation, provider terms and cost limits |
 | D-11 | Support, safeguarding and real-data readiness | Synthetic adult review first; operator responsibilities and escalation process pending | A production support promise needs real staffing and a response procedure |
 | D-12 | Commercial scope and later platforms | No billing, school portal, location tools or iOS capture in the candidate first release | Avoids building unrelated flows without a product decision |
+| D-13 | Android implementation stack | Accepted: Kotlin with Jetpack Compose for native Android UI; documentation only until later implementation instruction | Supersedes the prototype WebView choice for future Android product work |
 
 These are not permission questions waiting for an answer. The user authorised local implementation; D-03/D-04 use reversible defaults described below. Other open choices remain explicit and do not imply authority to select paid services, deploy publicly or begin a real-data pilot.
 
@@ -56,9 +58,12 @@ For each accepted decision, add its date, status, user direction, chosen behavio
 | D-03 | Implemented local default | 26 November 2026 | Username/password parent identity, 7-day cookie sessions, saved single-use recovery code; recovery revokes old parent sessions and does not grant a teen role | P-01/P-02/P-12; UF-01/UF-07; Architecture and Implementation |
 | D-04 | Implemented local default | 26 November 2026 | Retain teen-first, one parent/one teen pairing and separate approvals; parent account can reconnect from another browser | P-03/P-06; UF-02; Data/API and Roadmap |
 | D-06 | Local foundation only | 26 November 2026 | Retain Node/SQLite; apply versioned forward migrations preserving prototype data; hosting/provider/backup choices stay open | Architecture, Implementation and Roadmap |
+| D-13 | User-approved direction; implementation deferred | 26 November 2026 | Use Kotlin with Jetpack Compose for future native Android screens. Keep the same design language and service contracts; the existing Java/WebView prototype remains until migration is requested. Add no Kotlin or Compose configuration yet. | Architecture, Platform architecture, AGENTS, Design and Roadmap; P-05/P-09/P-12 |
 
 These defaults follow the instruction to start implementation, rather than a claim that the user selected a specific authentication protocol. Username/password plus a saved code keeps teammate setup independent of email/SMS vendors. Losing both the password and recovery code currently has no supported recovery path. A hosted release can replace the identity adapter after its requirements are chosen.
 
 D-05 device replacement is not implemented by account recovery. Recovery preserves the existing family relationship and agreement state, revokes parent browser sessions and issues no teen credential or approval. A replacement teen phone still needs the future device-binding and fresh-participation flow. D-07 remains unchanged: either existing family role can delete summaries or the family; deleting the family leaves the parent account available with an empty Home. Account deletion is future lifecycle work.
 
-Do not rewrite the implemented [Architecture](ARCHITECTURE.md) or claim new checks in [Verification](VERIFICATION.md) until code and evidence support the corresponding change.
+D-13 follows the user's explicit instruction to choose Kotlin/Compose and update the architecture and agent guidance without implementing Kotlin yet. The earlier WebView decision addressed prototype UI reuse. Browser/server implementation and existing native service behaviour remain the compatibility baseline. Future native implementation needs separate build and device evidence.
+
+Keep current implementation descriptions accurate when adding approved future decisions to [Architecture](ARCHITECTURE.md). Mark planned code clearly and claim new checks in [Verification](VERIFICATION.md) only after they have run.

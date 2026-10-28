@@ -6,7 +6,7 @@ Kavach is an academic online safety prototype for Indian families with teenagers
 
 - Read [README.md](README.md) for setup and the supported demonstration.
 - For new app/platform work, read [docs/PLATFORM.md](docs/PLATFORM.md) and the relevant linked product, journey and contract specifications. They are drafts; use the user's next instructions to resolve scope and record material choices in [docs/DECISIONS.md](docs/DECISIONS.md). Do not present proposed routes, infrastructure or features as implemented.
-- Use [DESIGN.md](DESIGN.md) for interface work. The browser implements this design, and Android uses copies of the same web assets. Native Android appearance and device behaviour still require verification. Explicit user direction takes precedence.
+- Use [DESIGN.md](DESIGN.md) for interface work. The browser is the current visual reference. Future Android screens must implement the same design in Kotlin with Jetpack Compose. The existing WebView prototype still bundles web assets; it is not the target Android UI architecture. Native appearance and device behaviour require separate verification.
 - Consult [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing APIs, roles, consent, storage or the native bridge.
 - Use [docs/VERIFICATION.md](docs/VERIFICATION.md) to distinguish recorded checks from unverified behaviour, and [docs/DEMO.md](docs/DEMO.md) for device acceptance steps.
 - Read [docs/PRIVACY.md](docs/PRIVACY.md) when changing capture, sharing, retention or provider processing.
@@ -23,18 +23,26 @@ Kavach is an academic online safety prototype for Indian families with teenagers
 | `server/index.mjs` | HTTP API, authorisation, consent, SQLite persistence and retention |
 | `server/accounts.mjs`, `server/migrations.mjs` | Parent accounts, recovery, cookie/CSRF checks, expiring sessions and versioned database migrations |
 | `server/analyzer.mjs` | Local/cloud classification and constrained provider responses |
-| `android/app/src/main/java/in/kavach/pilot/` | WebView bridge, capture, notifications and encrypted queue |
-| `android/app/src/main/assets/` | Copied web assets; edit `web/`, then run the sync script |
+| `android/app/src/main/java/in/kavach/pilot/` | Existing Java prototype: WebView bridge, capture, notifications and encrypted queue |
+| `android/app/src/main/assets/` | Existing WebView prototype assets; edit `web/`, then sync while maintaining this baseline |
 | `ml/` | Synthetic dataset, training, evaluation and model limitations |
 | `tests/` | Node analysis and API tests |
 | `scripts/browser-test.mjs` | Firefox desktop/mobile interaction checks |
 
+## Android direction and current implementation boundary
+
+- The user explicitly requires **Kotlin with Jetpack Compose** for future Android development. Use native Compose screens for the product UI. Do not extend the browser-in-WebView approach into the target Android app.
+- The current instruction is documentation only: **do not implement Kotlin yet**. Do not add `.kt` files, Compose dependencies, Kotlin/Compose Gradle plugins or migration scaffolding until a later user instruction authorises Android implementation.
+- Preserve the existing Java/WebView prototype and its recorded build evidence during this documentation step. Existing capture, notifications, secure storage, encrypted queue and consent enforcement remain the behaviour baseline for the later native implementation.
+- Keep browser and Android visually consistent through the shared design specification and API contracts. Their screen implementations are separate. Web asset syncing supports the existing prototype only; it does not implement or verify Compose UI.
+- When Android implementation is requested, follow [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and decision D-13. Validate native navigation, text scaling, accessibility, permission flows, lifecycle and device behaviour separately from browser tests.
+
 ## Implementation approach
 
-- Keep the existing plain JavaScript modules, CSS, Node backend and Java WebView architecture. A visual refresh does not require a framework, component library, bundler or new runtime dependency.
+- Keep the existing plain JavaScript modules, CSS and Node backend for browser/service work. The approved Android product architecture is Kotlin with Jetpack Compose, subject to the implementation boundary above. A browser visual refresh does not require a framework, component library or bundler.
 - Make small, coherent changes. Preserve unrelated edits in the workspace. This directory may sit inside a larger Git worktree; keep commands and changes scoped to Kavach.
-- Use semantic HTML, native form controls and the existing SVG icon style. Centralise visual values in CSS custom properties.
-- Keep the browser and Android interfaces consistent. Changes to web assets must be followed by `npm run android:sync`; do not hand-edit the copies.
+- For browser UI, use semantic HTML, native form controls and the existing SVG icon style. Centralise web visual values in CSS custom properties; the future Compose theme must express the same design tokens.
+- While maintaining the existing WebView prototype, follow changes to its web assets with `npm run android:sync`; do not hand-edit the copies. Future native screens use the Compose theme and components.
 - Escape untrusted text before inserting it into template HTML. Preserve request validation and the WebView origin/path allowlists.
 - Treat `data-page`, `data-action`, `data-event`, `data-review` and other `data-*` attributes as behaviour hooks. Change their handlers and browser checks together when necessary.
 - Keep internal route IDs (`overview`, `activity`, `agreement`, `learn`, `lab`, `settings`) unless the task needs a routing change. Display labels and navigation grouping can change independently.
@@ -72,10 +80,10 @@ The backend requires Node.js 22.13+. There are no npm runtime dependencies. Star
 | Browser JavaScript or server code | Run `npm run check`; run `npm test` when behaviour, analysis or API contracts change. |
 | Interface layout or interactions | Inspect desktop and mobile, including 320px; check keyboard use, dialogs and changed states. Run the Firefox interaction checks when flows change. |
 | Web assets used by Android | Run `npm run android:sync` and verify copied files match their sources. |
-| Android Java, resources or build configuration | Run `bash scripts/build-android.sh`; report compilation separately from installation and device checks. |
+| Android Java or future authorised Kotlin/Compose, resources or build configuration | Run `bash scripts/build-android.sh`; report compilation separately from installation and device checks. |
 | Dataset, classifier or model changes | Follow the training/evaluation workflow in README and update measured results and the model card when they change. |
 
-Android uses Android Gradle Plugin 8.9.2, Gradle 8.11.1 or newer within major version 8, API 35 and build-tools 35.0.0. Java source/target is 17; the build script selects `/usr/lib/jvm/java-21-openjdk` when available. Keep these versions coordinated. Do not upgrade to Gradle 9 merely because it is the system default. `KAVACH_GRADLE` selects a specific executable.
+The current Java/WebView prototype uses Android Gradle Plugin 8.9.2, Gradle 8.11.1 or newer within major version 8, API 35 and build-tools 35.0.0. Java source/target is 17; the build script selects `/usr/lib/jvm/java-21-openjdk` when available. Kotlin/Compose versions have not been selected or configured. Coordinate compatible versions when Android implementation is authorised. Do not upgrade to Gradle 9 merely because it is the system default. `KAVACH_GRADLE` selects a specific executable.
 
 The script checks the minimum and major version. A successful APK build is recorded in `docs/IMPLEMENTATION.md`; physical-device acceptance remains separate.
 

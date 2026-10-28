@@ -25,7 +25,7 @@ The existing [architecture](ARCHITECTURE.md) describes implemented code and rout
 | Area | Current foundation | Platform work proposed |
 | --- | --- | --- |
 | Browser app | Shared design, welcome/empty states, durable parent accounts, recovery and session management | Full relationship/device onboarding and remaining lifecycle flows |
-| Android | Java WebView, shared assets, capture/queue source; debug APK compilation verified | Physical-device evidence, permission onboarding and release hardening |
+| Android | Java WebView prototype, shared assets, capture/queue source; debug APK compilation verified | Approved Kotlin/Jetpack Compose native UI migration, currently documentation only; physical-device evidence and release hardening |
 | Family connection | One parent/teen code exchange; signed-in parent account reconnects to its family | Invitation renewal/cancellation, explicit device binding and replacement flows |
 | Participation | Revisioned agreement, separate approvals, pause and withdrawal | Per-teen agreement records, recovery/replacement rules and lifecycle audit |
 | Safety summaries | Generic categories/advice, uncertainty and persistent parent review/undo | Bounded pagination, consistent review conflicts and reliable cross-device updates |

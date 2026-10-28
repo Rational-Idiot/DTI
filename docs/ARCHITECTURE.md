@@ -1,10 +1,22 @@
 # Architecture and API
 
-This document describes the implemented local app. Parent accounts and sessions now use `/api/v1`; their concrete contract and storage are recorded in [Implementation](IMPLEMENTATION.md). The remaining target family/device routes in [Platform architecture](PLATFORM_ARCHITECTURE.md) and [Data and API contracts](DATA_API.md) are proposals.
+This document describes the implemented local app and the approved Android direction. Parent accounts and sessions now use `/api/v1`; their concrete contract and storage are recorded in [Implementation](IMPLEMENTATION.md). The remaining target family/device routes in [Platform architecture](PLATFORM_ARCHITECTURE.md) and [Data and API contracts](DATA_API.md) are proposals.
 
-## Decisions
+## Approved Android direction: Kotlin and Jetpack Compose
 
-Kavach uses one responsive offline-bundled UI in a native Android WebView and a browser preview. Android Java handles accessibility, notifications, encrypted storage and networking. This avoids JavaScript framework dependencies and avoids learning a large native UI toolkit under a one-week deadline. A modular Node backend is appropriate for the academic workload; no microservice or container infrastructure is needed.
+**Future Android implementation must use Kotlin with Jetpack Compose for native application screens.** The user explicitly selected this direction on 26 November 2026. It supersedes the prototype's WebView UI architecture for subsequent Android product work; see decision D-13 in [Decisions](DECISIONS.md).
+
+This decision is documentation only for now. Do not add Kotlin source files, Compose dependencies or Kotlin/Compose Gradle configuration until a later user instruction authorises Android implementation. The existing Java/WebView app remains the runnable prototype; no Compose migration has been implemented or verified.
+
+- Implement Android screens, navigation, accessibility, lifecycle state and permission onboarding natively in Kotlin/Compose. The product UI must not use a WebView to render the browser app.
+- Preserve the design language in [DESIGN.md](../DESIGN.md): typography, colours, spacing, illustrations, labels, five primary destinations and interaction states. Browser and Android implement that specification separately.
+- Keep the browser's HTML/CSS/JavaScript client and Node backend. Both clients use the same service contracts and retain server-enforced roles, family isolation and agreement rules.
+- Keep capture, notifications, secure storage and the encrypted queue within native Android boundaries. Existing Java implementations are the compatibility baseline; any reuse or gradual Kotlin migration must preserve participation checks and queue behaviour.
+- During future implementation, select compatible Kotlin/Compose/build-tool versions together and verify native screens and services on a device. The existing WebView APK build and browser checks are evidence for the prototype only.
+
+## Current prototype implementation
+
+The current prototype bundles the responsive browser UI in an Android WebView. Android Java handles accessibility, notifications, encrypted storage and networking. This UI reuse was chosen for the earlier academic prototype deadline. Future Android UI work follows the Kotlin/Compose direction above. The modular Node backend remains the service architecture.
 
 Native files are served only from `https://appassets.androidplatform.net` by an allowlisted request interceptor. Navigation to other origins is blocked, file access is off, and the JavaScript bridge is never exposed to external web content. Native networking uses a user-configured server origin, no redirects and bearer credentials. Debug builds allow HTTP solely for local demonstration; release builds require HTTPS.
 

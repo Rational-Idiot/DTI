@@ -2,6 +2,8 @@
 
 Status: implemented in the browser for review, 26 November 2026. Android's bundled web assets match the browser sources and the debug APK compiles. Native window appearance and physical-device behavior remain unverified.
 
+Android direction: future native screens will use **Kotlin with Jetpack Compose** under decision D-13. This is a documentation decision; Kotlin implementation is deferred. The current shared-asset/WebView build is the prototype reference. Browser and future native Android screens must use the same visual specification through separate implementations.
+
 The [reference research and visual revision](#reference-research-and-visual-revision) below informed the current browser refresh: a featured Home summary, Poppins headings, illustrated Guides and connected setup steps.
 
 ## Purpose and direction
@@ -242,7 +244,7 @@ These are project acceptance targets, not a claim of audited conformance. Record
 - Inline SVG decoration is hidden from assistive technology. Icons used as controls have meaningful accessible names. Category, review and connection states remain understandable without colour.
 - Poppins font files and their licence are bundled locally. SVG illustrations are inline. The Node static allowlist and native WebView allowlist explicitly include the fonts; no third-party asset request is required.
 
-## Implementation sequence
+## Browser and existing WebView implementation sequence
 
 1. Add semantic tokens and the readable type scale in `web/style.css`. Apply them to the existing controls and check contrast and text wrapping.
 2. Update the shell in `web/app.js`: five consistent primary destinations, demo-only preview switch, Guides ownership of `lab`, and matching Back/focus behaviour. Update navigation checks with these changes.
