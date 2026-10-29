@@ -65,6 +65,18 @@ node --env-file=.env server/index.mjs
 
 Enable cloud/image processing in **Agreement**, then approve the revised agreement on both devices. Account data is stored in `data/kavach.sqlite`; preserve this directory between runs.
 
+## Automated review and refinement
+
+The project includes a full-access multi-agent code, review, refine and local
+commit workflow. See [the workflow guide](docs/AGENT_WORKFLOW.md) for permissions,
+stage gates, two-hour background sessions, status and stopping instructions.
+
+```bash
+npm run agents -- --dry-run "Describe the change"
+npm run agents -- "Describe the change"
+npm run agents:loop -- --background --duration-minutes 120
+```
+
 ## Checks
 
 ```bash

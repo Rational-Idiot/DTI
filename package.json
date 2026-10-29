@@ -10,7 +10,11 @@
     "evaluate": "node ml/evaluate.mjs",
     "check": "node --check server/index.mjs && node --check server/accounts.mjs && node --check server/migrations.mjs && node --check server/analyzer.mjs && node --check web/app.js",
     "android:build": "bash scripts/build-android.sh",
-    "android:sync": "node scripts/sync-android.mjs"
+    "android:sync": "node scripts/sync-android.mjs",
+    "agents": "node scripts/agents/run.mjs",
+    "agents:test": "node --test tests/agents.test.mjs",
+    "agents:loop": "node scripts/agents/session.mjs",
+    "agents:stop": "node scripts/agents/session.mjs --stop"
   },
   "engines": { "node": ">=22.13" }
 }

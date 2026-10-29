@@ -109,6 +109,17 @@ The browser script writes screenshots into `docs/screenshots/`. Update assertion
 
 Run checks proportionate to the change. Add tests for new behaviour or a meaningful regression; avoid tests that just repeat CSS values or implementation details. Record substantive observed results in `docs/VERIFICATION.md` with the date, environment and remaining gaps. Never treat browser success as proof of Android capture, offline retry or cloud inference.
 
+## Multi-agent review and refinement
+
+For the code-review-refine-commit workflow, follow
+[docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md). `npm run agents` explicitly
+delegates implementation, independent correctness/privacy review, refinement
+and commit readiness to separate Codex sessions. The Node coordinator owns
+stage gates and local Git commits. Timed sessions use `npm run agents:loop`.
+These commands authorise scoped local fixes and commits, never pushing or
+deploying. Full-access subprocesses inherit OS and managed policy limits;
+project working-directory selection is not a filesystem sandbox.
+
 ## Finishing work
 
 Report the files changed, the resulting behaviour or specification, and the checks actually performed. State material gaps precisely. For a design-only request, deliver the specification and distinguish proposed behaviour from implemented behaviour.

@@ -1,5 +1,22 @@
 # Verification record
 
+## Agent workflow checks — 5 December 2026
+
+Environment: Linux, Node.js 26.13.1, Codex CLI 0.174.0 with an existing ChatGPT
+login. `npm run check`, syntax checks for both workflow scripts, the workflow
+dry run and 17 workflow tests passed. The workflow tests use controlled agent
+responses in temporary Git repositories, including real commits, independent
+review/refinement gates, dirty-tree rejection, review mutation detection,
+bounded failure, process cancellation, private artifacts and no-commit mode.
+The complete Node suite also passes; existing browser, Android and classifier
+behaviour was not changed or re-verified by this tooling setup.
+
+The CLI accepted strict configuration with `agents.enabled=false` and
+full-access/never-approve settings; authentication status was checked. These
+checks establish local configuration compatibility, not model quality or a
+guarantee of uninterrupted external service access. Timed-run progress and
+actual agent outcomes are recorded separately in ignored `.agent-runs/`.
+
 Date: 26 November 2026. Run commands again after substantive changes.
 
 ## Verified in this workspace
