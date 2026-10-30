@@ -1,5 +1,55 @@
 # Verification record
 
+## Server authorisation refinement — 5 December 2026
+
+Environment: Linux, Node.js 26.13.1 and Firefox 161.0.1 in headless mode.
+All requests used synthetic samples and temporary SQLite databases.
+
+Five new regression tests failed against the original server: an expired
+account could finish pairing, a stale agreement upload could still save,
+family deletion/reconnection during an upload produced HTTP 500, and invalid
+pause values resumed checks. The server now revalidates authorisation and
+family identity after receiving authenticated bodies, checks the latest
+agreement revision, and accepts only boolean pause values. Analysis rechecks
+permission before validation, retry lookup or inference as well as after
+inference. A changed account/family relationship returns HTTP 409 rather than
+applying an earlier request to the newly connected family.
+
+Observed checks:
+
+- `node --test tests/api.test.mjs tests/accounts.test.mjs`: initially 7 passed
+  and 5 failed, reproducing the defects; after the server fix, all 12 passed.
+  Additional analysis/revoked-review coverage was then included in the full run.
+- `npm run check` and `npm test`: passed; all 37 Node tests passed. Six added
+  tests cover the defects; upload cases hold bodies open using
+  `Expect: 100-continue`. They cover session
+  expiry during pairing, revocation during pause/review, changed agreement
+  revisions, deleted/reconnected families and paused analysis retries. Invalid
+  pause inputs leave the paused state unchanged. Existing cross-family review,
+  account session isolation, privacy filtering and single-use recovery tests
+  also passed. Workflow tests use controlled subprocesses in temporary repos.
+- `node /home/aryan/code/official/DTI/scripts/browser-test.mjs` and
+  `node /home/aryan/code/official/DTI/scripts/browser-accounts-test.mjs`: passed,
+  run from `/tmp/kavach-server-review-browser-q03g1wdi` with copies of the
+  changed server and existing web assets. The first server was started there
+  with `HOST=127.0.0.1 PORT=8787 DATA_DIR=/tmp/kavach-server-review-browser-q03g1wdi/data GEMINI_API_KEY= PUBLIC_ORIGIN= NODE_ENV=test COOKIE_SECURE=false node server/index.mjs`.
+  Firefox used `firefox --headless --no-remote --profile /tmp/kavach-server-review-browser-q03g1wdi/firefox --remote-debugging-port 9222 about:blank`.
+  The account suite starts its own temporary server. Together the suites covered live
+  pairing, role isolation, separate approvals, generic summaries, persistent
+  review/undo, paused/stale/expired states and account revocation/recovery.
+  Layout, keyboard dialogs and enlarged-text checks passed down to 320px.
+  Desktop Agreement (1440px), mobile Home (390px), and welcome/empty-family
+  screenshots (320px) were visually inspected. Generated screenshots stayed
+  in the temporary directory; tracked design images were not replaced.
+- `git diff --check`, `node --check tests/slow-request.mjs`,
+  `node --check tests/api.test.mjs` and `node --check tests/accounts.test.mjs`:
+  passed.
+
+No browser UI, Android assets, native code, dependencies or schema changed.
+Android build/device checks and real cloud inference were not run for this
+server-only change; their previously recorded gaps remain. These local checks
+do not establish production security or distributed-process behaviour.
+
 ## Agent workflow checks — 5 December 2026
 
 Environment: Linux, Node.js 26.13.1, Codex CLI 0.174.0 with an existing ChatGPT

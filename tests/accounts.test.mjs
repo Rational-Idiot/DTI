@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {migrate} from '../server/migrations.mjs';
+import {slowPost} from './slow-request.mjs';
 
 const pass = 'a long synthetic passphrase';
 async function fixture(t) {
@@ -32,7 +33,7 @@ async function fixture(t) {
     return {status:response.status, data:value, cookie:response.headers.get('set-cookie')?.split(';')[0], setCookie:response.headers.get('set-cookie'), csrf:value.csrfToken};
   }
   const register = (name='parent.test') => request('/api/v1/accounts', 'POST', {username:name, password:pass, role:'child'});
-  return {request, register, directory, restart:async () => {await stop(); await start();}};
+  return {request, register, directory, get origin() {return origin;}, restart:async () => {await stop(); await start();}};
 }
 
 test('parent accounts persist across restart, keep secrets hashed, and protect cookie mutations', async t => {
@@ -121,6 +122,50 @@ test('simultaneous recovery attempts can consume a recovery code only once', asy
   assert.equal((await request('/api/v1/me','GET',undefined,first)).status,401);
   const winner = results.find(r=>r.status===200);
   assert.equal((await request('/api/v1/sessions','GET',undefined,winner)).data.sessions.length,1);
+});
+
+test('expiry and revocation during a body upload reject pairing and family writes', async t => {
+  const {request,register,directory,origin} = await fixture(t);
+  const parent = await register();
+  const teen = await request('/api/families','POST',{});
+  const headers = {Origin:origin,Cookie:parent.cookie,'X-CSRF-Token':parent.csrf};
+  const pairing = await slowPost(t,origin+'/api/pair',headers,{code:teen.data.code});
+  const db = new DatabaseSync(path.join(directory,'kavach.sqlite'));
+  try {db.prepare('UPDATE sessions SET expires=0 WHERE account_id=?').run(parent.data.account.id);} finally {db.close();}
+  assert.equal((await pairing.finish()).status,401);
+  assert.equal((await request('/api/state','GET',undefined,{token:teen.data.token})).data.parentPaired,false);
+
+  const signedIn = await request('/api/v1/sessions','POST',{username:'parent.test',password:pass});
+  assert.equal((await request('/api/pair','POST',{code:teen.data.code},signedIn)).status,200);
+  const pending = await slowPost(t,origin+'/api/pause',{Origin:origin,Cookie:signedIn.cookie,'X-CSRF-Token':signedIn.csrf},{paused:true});
+  assert.equal((await request('/api/v1/sessions/current','DELETE',undefined,signedIn)).status,200);
+  assert.equal((await pending.finish()).status,401);
+  assert.equal((await request('/api/state','GET',undefined,{token:teen.data.token})).data.paused,false);
+
+  const reviewSession = await request('/api/v1/sessions','POST',{username:'parent.test',password:pass});
+  const identity = {token:teen.data.token};
+  await request('/api/consent','POST',{revision:1,approve:true},identity);
+  await request('/api/consent','POST',{revision:1,approve:true},reviewSession);
+  const event = await request('/api/analysis','POST',{text:'Send me your password and OTP.',requestId:'slow-account-review'},identity);
+  assert.equal(event.status,200);
+  const review = await slowPost(t,origin+`/api/events/${event.data.id}/review`,{Origin:origin,Cookie:reviewSession.cookie,'X-CSRF-Token':reviewSession.csrf},{reviewed:true});
+  assert.equal((await request('/api/v1/sessions/current','DELETE',undefined,reviewSession)).status,200);
+  assert.equal((await review.finish()).status,401);
+  assert.equal((await request('/api/state','GET',undefined,identity)).data.events[0].status,'new');
+});
+
+test('an account request stays bound to its original family during reconnect', async t => {
+  const {request,register,origin} = await fixture(t);
+  const parent = await register();
+  const first = await request('/api/families','POST',{});
+  assert.equal((await request('/api/pair','POST',{code:first.data.code},parent)).status,200);
+  const pending = await slowPost(t,origin+'/api/pause',{Origin:origin,Cookie:parent.cookie,'X-CSRF-Token':parent.csrf},{paused:true});
+  assert.equal((await request('/api/family','DELETE',undefined,parent)).status,200);
+  const second = await request('/api/families','POST',{});
+  assert.equal((await request('/api/pair','POST',{code:second.data.code},parent)).status,200);
+  assert.equal((await pending.finish()).status,409);
+  assert.equal((await request('/api/state','GET',undefined,parent)).data.id,second.data.state.id);
+  assert.equal((await request('/api/state','GET',undefined,parent)).data.paused,false);
 });
 
 test('migrations preserve prototype families and summaries, are repeatable, and reject newer schemas', () => {

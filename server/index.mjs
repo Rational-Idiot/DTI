@@ -47,6 +47,13 @@ function auth(req) {
   if (!family) throw Object.assign(new Error('This session is no longer valid.'), {status: 401});
   return {family, role: family.child_hash === h ? 'child' : 'parent'};
 }
+function currentFamily(req, previous) {
+  // Receiving a body yields to other requests, including sign-out, expiry and
+  // family deletion/reconnection. Keep this request bound to its original family.
+  const {family} = auth(req);
+  if (family.id !== previous.id) throw Object.assign(new Error('Your connected family changed. Refresh before trying again.'), {status: 409});
+  return family;
+}
 function state(f, role) {
   clean();
   return {id: f.id, role, age: f.age, parentPaired: !!f.parent_hash, policy: JSON.parse(f.policy), revision: f.revision,
@@ -83,21 +90,25 @@ const server = http.createServer(async (req, res) => {
         return send(res,201,{token:childToken,code,expiresIn:600,state:state(db.prepare('SELECT * FROM families WHERE id=?').get(id),'child')});
       }
       if (url.pathname === '/api/pair' && req.method === 'POST') {
-        const current = accounts.session(req, false);
+        let current = accounts.session(req, false);
         if (current) {
           accounts.protect(req, current);
         }
         rate(`pair:${req.socket.remoteAddress}`, 5);
-        const b = await body(req); const f = db.prepare('SELECT * FROM families WHERE pair_hash=? AND pair_expiry>? AND parent_hash IS NULL').get(hash(String(b.code)),Date.now());
+        const b = await body(req);
+        current = accounts.session(req, false);
+        if (current) accounts.protect(req, current);
+        const f = db.prepare('SELECT * FROM families WHERE pair_hash=? AND pair_expiry>? AND parent_hash IS NULL').get(hash(String(b.code)),Date.now());
         if (current && accounts.me(current).familyId) return send(res,409,{error:'This account already has a connected family.'});
         if (!f) return send(res,400,{error:'The pairing code is invalid, used, or expired.'});
         const parentToken = token(); db.prepare('UPDATE families SET parent_hash=?,pair_hash=NULL,parent_account_id=? WHERE id=?').run(hash(parentToken),current?.account_id || null,f.id);
         return send(res,200,{...(current?{}:{token:parentToken}),state:state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),'parent')});
       }
-      const {family:f,role} = auth(req);
+      let {family:f,role} = auth(req);
       if (url.pathname === '/api/state' && req.method === 'GET') return send(res,200,state(f,role));
       if (url.pathname === '/api/policy' && req.method === 'POST') {
         const b = await body(req);
+        f = currentFamily(req, f);
         if (b.revision !== f.revision) return send(res,409,{error:'The agreement changed. Refresh and review it again.'});
         const p = {shareUncertain:true, visualAnalysis:b.visualAnalysis === true, cloudAnalysis:b.cloudAnalysis === true};
         db.prepare('UPDATE families SET policy=?,revision=revision+1,child_ok=0,parent_ok=0 WHERE id=?').run(JSON.stringify(p),f.id);
@@ -105,19 +116,24 @@ const server = http.createServer(async (req, res) => {
       }
       if (url.pathname === '/api/consent' && req.method === 'POST') {
         const b = await body(req);
+        f = currentFamily(req, f);
         if (b.revision !== f.revision) return send(res,409,{error:'The agreement changed. Refresh and review it again.'});
         if (b.approve !== true && b.approve !== false) return send(res,400,{error:'Choose approve or revoke.'});
         db.prepare(`UPDATE families SET ${role === 'child' ? 'child_ok' : 'parent_ok'}=? WHERE id=?`).run(b.approve ? 1 : 0,f.id);
         return send(res,200,state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),role));
       }
       if (url.pathname === '/api/pause' && req.method === 'POST') {
-        const b = await body(req); db.prepare('UPDATE families SET paused=? WHERE id=?').run(b.paused === true ? 1 : 0,f.id);
+        const b = await body(req);
+        f = currentFamily(req, f);
+        if (typeof b.paused !== 'boolean') return send(res,400,{error:'Choose whether checks should be paused.'});
+        db.prepare('UPDATE families SET paused=? WHERE id=?').run(b.paused ? 1 : 0,f.id);
         return send(res,200,state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),role));
       }
       const reviewMatch = url.pathname.match(/^\/api\/events\/([a-zA-Z0-9_-]{1,80})\/review$/);
       if (reviewMatch && req.method === 'POST') {
         if (role !== 'parent') return send(res,403,{error:'Only the paired parent can mark a summary as reviewed.'});
         const b = await body(req);
+        f = currentFamily(req, f);
         if (typeof b.reviewed !== 'boolean') return send(res,400,{error:'Choose whether this summary has been reviewed.'});
         const row = db.prepare('SELECT payload FROM events WHERE id=? AND family=?').get(reviewMatch[1],f.id);
         if (!row) return send(res,404,{error:'This summary is no longer available.'});
@@ -134,7 +150,10 @@ const server = http.createServer(async (req, res) => {
         if (role !== 'child') return send(res,403,{error:'Analysis can only be submitted from the teen session.'});
         if (!f.child_ok || !f.parent_ok || f.paused) return send(res,403,{error:'Both people must approve the current agreement and protection must be unpaused.'});
         rate(`analysis:${f.id}`, 12);
-        const b = await body(req); const policy = JSON.parse(f.policy);
+        const b = await body(req);
+        const current = currentFamily(req, f);
+        if (current.revision !== f.revision || !current.child_ok || !current.parent_ok || current.paused) return send(res,403,{error:'Permission changed during analysis. The result was discarded.'});
+        const policy = JSON.parse(current.policy);
         if (typeof b.text !== 'string' || b.text.length > 12000) return send(res,400,{error:'Text must be a string under 12,000 characters.'});
         if (!b.text.trim() && !b.image) return send(res,400,{error:'Add text or an image to check.'});
         if (b.image && (!policy.visualAnalysis || !['image/png','image/jpeg','image/webp'].includes(b.image.mimeType) || typeof b.image.data !== 'string' || b.image.data.length > 2000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.image.data))) return send(res,400,{error:'Image analysis needs shared permission and a supported image under 1.5 MB.'});
