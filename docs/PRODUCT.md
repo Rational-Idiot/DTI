@@ -21,7 +21,7 @@ The first two actors exist in the prototype. Staff roles and support tooling are
 
 | ID | Proposed requirement | Acceptance evidence |
 | --- | --- | --- |
-| P-01 | Clear entry into sign-in, account creation or a labelled synthetic demo | A new visitor can choose a path; expired live sessions never silently become demo sessions |
+| P-01 | Introduction, Parent/Teen selection and guided setup before the main app; an optional labelled example stays separate | New users complete their role's setup before Home; interrupted setup resumes; returning connected users enter their family space; expired sessions never silently become example sessions |
 | P-02 | Durable parent identity, sign-out, session listing and recovery | A second browser can access the same authorised family; signing out or revoking one session works without changing roles |
 | P-03 | Explicit family invitation and device pairing | Expired, reused, wrong-role and cancelled invitations fail; both people can identify the relationship they are joining |
 | P-04 | Separate agreement approval for each person and revision | Changing any sharing choice invalidates both approvals; stale clients cannot approve an old revision |
@@ -40,6 +40,11 @@ P-01/P-02 have a local browser implementation with account recovery and revocabl
 
 P-12 has a shared source/design baseline and browser evidence; native appearance and device behavior still need verification.
 
+P-01 was refined on 8 December 2026 in the
+[guided onboarding plan](USER_FLOWS.md#guided-onboarding-plan--8-december-2026).
+Its introduction, role selection and guided setup are planned, not implemented.
+Earlier P-01 browser checks cover the account-entry baseline only.
+
 ## Optional features with separate gates
 
 | ID | Candidate | Gate |
@@ -47,6 +52,7 @@ P-12 has a shared source/design baseline and browser evidence; native appearance
 | P-15 | Generic push notifications | Delivery provider selected; user opt-in, revoked device handling, retry and lock-screen privacy tested |
 | P-16 | Additional guardians or teens | Explicit membership, visibility, approval and removal rules agreed; account authorization tests cover each relationship |
 | P-17 | Screen-image inference | Provider handling and cost policy agreed; device capture and independent image evaluation completed |
+| P-19 | Opt-in scrolling break reminders | Both approvals, supported scroll motion, idle reset/cooldown and generic parent summary; physical ten-minute acceptance pending |
 | P-18 | Additional languages and locally processed capabilities | Each claimed language/modality has sufficient evaluation and tested UI copy; supported capability limits are visible |
 
 Billing, school administration, iOS capture, location tracking, app blocking, private-message viewing and emergency response are outside the candidate first release. Their inclusion would need explicit product requirements and independent feasibility review.
