@@ -45,7 +45,8 @@ The browser demo bypasses capture, queue and network inference: it runs the same
 - A stale approval revision is rejected with HTTP 409.
 - Either role can pause. Resuming does not restore missing approvals.
 - Either role can withdraw its approval. Android discards its pending queue on sync when approval is absent or revision changes.
-- Server checks permission before inference and again after the asynchronous provider call, before storing results.
+- Server checks permission after receiving the upload and again after the asynchronous provider call, before storing results. An internal persisted permission counter advances on pause or withdrawal. Unfinished retry keys are bound to their original revision and permission counter in SQLite, so resuming or reapproving cannot revive a cancelled request, including a later native retry. These counters are separate from device telemetry.
+- Analysis rejects a supplied capture `revision` that differs from the current agreement, including retries. Android queue entries already supply this field; browser example checks can omit it and use the agreement current when the request starts.
 - Offline devices cannot instantly observe remote changes. A maximum 24-hour cached consent lease permits local encrypted capture; uploads always revalidate. This is a documented privacy tradeoff, not immediate remote revocation.
 - Deleting the family invalidates both tokens. Android clears its queue when it next receives a 401. An offline device may retain encrypted content until then or until queue expiry.
 
@@ -72,10 +73,13 @@ The model is single-label. It can miss overlapping risks, negation, slang, conte
 | Browser demo memory | Synthetic examples and demo agreement | Reset when reloaded |
 | SQLite families | Hashed session tokens, hashed short-lived pairing code, age band, policy and approvals | No names, DOB or identity documents |
 | SQLite accounts/sessions | Username, salted password hash, recovery-code hash, hashed expiring session credentials and account/family link | No contact address or identity documents; codes shown only at creation/recovery |
-| SQLite events | Enumerated classifications, fixed advice, confidence, timestamp and retry ID | No screenshots, text, app package or user-defined source string |
+| SQLite events | Enumerated classifications, fixed advice, confidence, timestamp and family-scoped retry hash | No screenshots, text, app package or user-defined source string in new records |
+| SQLite unfinished analysis requests | Family-scoped retry hash, original revision and permission counter | No source content or raw retry ID; successful checks remove the binding; other bindings remain until family deletion to prevent cancelled retries |
 | Cloud provider | Submitted source text/image | External provider terms; not controlled by local deletion |
 
-The queue stores up to 25 entries for up to 24 hours; the oldest is dropped when full. Android retries at most three entries every 30 seconds and pauses retry while another batch is active. A successful response removes the entry. Entries carry stable `requestId` values; the database uniqueness constraint prevents duplicate alerts. A policy revision change clears queued content rather than reusing consent.
+The queue stores up to 25 entries for up to 24 hours; the oldest is dropped when full. Android retries at most three entries every 30 seconds and pauses retry while another batch is active. A successful response removes the entry. Entries carry stable `requestId` values; the server hashes them with the family ID for the database uniqueness constraint. Client-supplied retry IDs never accompany shared summaries or exports, including older payloads. Legacy database rows remain retryable using their original IDs; those previously stored IDs expire with their events and are not retrospectively erased from SQLite pages or backups. A policy revision change clears queued content rather than reusing consent.
+
+Android retains analysis error responses in its queue. The server rejects a retry whose unfinished binding belongs to an interrupted participation state before calling the provider or creating a summary. These bindings survive server restart, summary deletion and event expiry; family deletion removes them. Fresh checks use a new request ID. This does not change native retry scheduling or immediate offline revocation: the existing queue may retain a rejected entry until it is cleared or expires.
 
 Server events expire after seven days, with cleanup on state requests and every minute while running. SQLite deletion is logical deletion and not a certified forensic wipe. Application logs do not include request content or credentials. SQLite files use the OS account boundary; at-rest disk encryption is a deployment responsibility.
 
@@ -92,7 +96,7 @@ All paths are relative to the local server. Native and legacy demonstration sess
 | POST | `/api/policy` | Either role; `revision`, `cloudAnalysis`, `visualAnalysis`; resets approvals |
 | POST | `/api/consent` | Current role; `revision`, `approve` |
 | POST | `/api/pause` | Either role; `paused` |
-| POST | `/api/analysis` | Teen only; requires both approvals and unpaused state; `text`, optional `image:{mimeType,data}`, `requestId` |
+| POST | `/api/analysis` | Teen only; requires both approvals and unpaused state; `text`, optional `image:{mimeType,data}`, `requestId`, optional capture `revision` (must match if supplied) |
 | POST | `/api/events/:id/review` | Parent only; `{reviewed:true}` marks a family summary reviewed; `{reviewed:false}` undoes it |
 | DELETE | `/api/events` | Either role; delete family summaries |
 | DELETE | `/api/family` | Either role; delete summaries, revoke legacy family credentials and remove the parent account's relationship; account sign-ins remain valid |
@@ -133,3 +137,53 @@ Notifications are required for capture, and the service has a visible persistent
 - [Android Gradle plugin 8.9 requirements](https://developer.android.com/build/releases/agp-8-9-0-release-notes)
 - [Gemini generateContent reference](https://ai.google.dev/api/generate-content)
 - [Mozilla BiDi connection guide](https://developer.mozilla.org/en-US/docs/Web/WebDriver/How_to/Create_BiDi_connection)
+
+## Guided onboarding and native parent account support — 8 December 2026
+
+The current shared client now shows introduction, role selection, role-specific
+connection, independent agreement approval, teen permission steps and explicit
+completion before the application shell. An account or teen credential resumes
+against server state. A family-scoped local completion flag controls the entry
+presentation only; it never grants approval or capture. A pairing code and its
+expiry remain in session storage for reloads within the same browser session.
+Losing that code after process termination requires explicit disconnect and
+restart of an unused session; automatic invitation renewal is not implemented.
+
+The existing Java bridge now allowlists account routes under `/api/v1`, stores
+parent cookies and CSRF values encrypted in private preferences, and supplies
+the configured service Origin for account writes. Bearer teen credentials and
+parent cookies remain separate; changing service origin removes the cached
+account credentials. Server responses retain their HTTP status across the
+bridge, allowing session-expiry recovery. Redirects and external WebView
+navigation remain blocked. No Kotlin/Compose migration is introduced here.
+
+Notification permission is requested from its explained teen setup step,
+rather than automatically on launch. Local status includes notification
+availability; the app rereads status on return from Android settings. Explicit
+limited-use completion does not enable missing permissions or change the
+native capture gate. Parents never receive phone capture prompts.
+
+## Scrolling break heuristic — 8 December 2026
+
+The existing accessibility service additionally subscribes to TYPE_VIEW_SCROLLED.
+`ScrollSession.java` implements a monotonic, in-memory timing rule: 10 minutes,
+at least 60 motion events debounced to one per second, idle reset at 60 seconds,
+and a 30-minute reminder cooldown. Active-window identity and password checks
+precede counting. Scrolling requires existing teen capture eligibility plus
+`policy.scrollAnalysis`; toggling it resets both approvals. The new setting is
+also present in onboarding's agreement and the normal Agreement screen.
+
+`POST /api/analysis` accepts an alternative teen-only body with `kind:"scroll"`
+and `scroll:{durationMs,events}`, without `text` or `image`. Supported bounds are
+600000–86400000 ms and 60–200000 integer events. This path checks the current
+scrolling setting and existing revision/permission/retry guards, bypasses cloud
+inference and creates fixed low-confidence `doomscrolling` guidance. Metrics are
+client observations, not attested device telemetry. They never accompany parent
+summaries or exports. Content/cloud classification cannot manufacture this
+category. No schema migration or trained-model change was needed.
+
+Some apps emit no motion deltas or accessibility scrolling events. Automated
+scrolls can resemble gestures. It does not detect emotional state, feed topics,
+background usage or all forms of prolonged screen time. App switches/breaks
+reset the rule; a process restart resets its cooldown. Native capture acceptance
+still requires a supported physical-device session.
