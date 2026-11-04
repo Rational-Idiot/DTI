@@ -33,7 +33,7 @@ The CCPA guidelines identify thirteen specified dark patterns; the pilot demonst
 | Personal content in model output | Generic allowlisted signals; shared events discard signals; fixed advice | Provider itself receives source content when allowed |
 | Lost Android phone | Keystore-encrypted tokens and pending content; private storage; backup off | An unlocked/compromised device remains a risk |
 | Offline retry duplicates an alert | Stable request ID and database uniqueness | Delivery timing is not guaranteed |
-| Consent changes during inference | Recheck current revision and approvals before storing | Content already sent to a provider cannot be unsent |
+| Consent changes during inference | Recheck revision, approvals and persisted pause/withdrawal counter before storing; bind unfinished retry hashes to their original participation state so restored approvals cannot revive cancelled uploads | Content already sent to a provider cannot be unsent; Android may retain rejected queue entries until clearing or expiry |
 | Offline device misses withdrawal | Revalidate before upload; clear queue on withdrawal/revision/401; 24-hour capture lease | Capture may continue under cached approval until lease expires or device reconnects |
 | Sensitive screen captured | Skip visible password nodes, selected sensitive package names; respect secure screens | Ordinary text fields, unknown banking apps and race conditions remain; not comprehensive redaction |
 | Hidden monitoring | Prominent disclosure, OS accessibility indicator, ongoing notification; notifications required for capture | OEM behaviour and user settings require physical-device testing |
@@ -45,9 +45,9 @@ The CCPA guidelines identify thirteen specified dark patterns; the pilot demonst
 1. Android sees only supported active-window content after both approvals. No keystroke logger, microphone capture or account credential interception is implemented.
 2. Pending text/images are encrypted with AES-GCM using Android Keystore. At most 25 entries (and an 8 MB content budget); entries older than 24 hours are discarded when the queue is accessed. This is not guaranteed wall-clock forensic erasure while the app is stopped.
 3. Before upload, Android fetches current consent. Revoked/changed approval discards the pending queue.
-4. Backend checks permission before and after inference. Source content is processed transiently; it is not written to the application database or logs.
+4. Backend checks permission before and after inference. Unfinished requests retain a family-scoped retry hash and original agreement/permission counters in SQLite. Cancelled retries remain rejected after restored approval, server restart or summary deletion without another provider call. Successful checks remove their unfinished binding; other bindings remain until family deletion to prevent later replay. No text, image, raw retry ID or timestamp is stored in these bindings. Source content is processed transiently; it is not written to the application database or logs.
 5. With cloud enabled, the provider receives the content. Its retention, training, security and transfer terms apply independently. No zero-retention contract is assumed.
-6. Backend persists only fixed summaries and operational metadata. Parent dashboards poll while open. Alerts expire after seven days.
+6. Backend persists only fixed summaries and operational metadata. New retry identifiers are stored as family-scoped hashes and are excluded from every summary response, including legacy payloads and exported summaries. Previously stored unhashed retry IDs remain in older database rows until event expiry/deletion; this change is not forensic erasure of SQLite pages or backups. Parent dashboards poll while open. Alerts expire after seven days.
 7. Either role can delete shared summaries or delete the entire family. Exports are user-managed copies and are not recalled by deletion. Cloud-held content is outside local deletion control.
 
 ## Consent text for the academic demonstration
@@ -68,3 +68,34 @@ This text explains the prototype. It is not a production privacy notice, a verif
 ## Before any real child-data pilot
 
 Determine legal basis and exemption applicability, secure institutional ethics approval, verify guardian authority, obtain age-appropriate teen participation, assess harmful parent-access scenarios, contract with providers, test deletion/security/accessibility, and conduct expert-reviewed independent model evaluation. These are unimplemented deployment requirements, not features implied by this academic build.
+
+## Onboarding storage update — 8 December 2026
+
+The guided setup stores a nonsensitive role/setup checkpoint and a family-scoped
+completion flag locally for navigation. These values do not authorise capture.
+Browser-session storage holds an unpaired teen's code and expiry for reloads;
+no password or displayed recovery code is saved as an onboarding draft.
+Android parent account cookies and CSRF values use the existing Keystore-backed
+encryption in private preferences. They are removed when the configured origin
+changes; successful sign-out clears them. Parent source-content exclusions,
+separate approvals and capture permissions remain enforced independently of
+onboarding completion. Examples used for verification remain synthetic.
+
+## Optional scrolling pattern — 8 December 2026
+
+`scrollAnalysis` is a separate shared setting, off until both people approve a
+new revision. On supported Android screens, the service keeps only a current
+app identifier, elapsed start/last times and a debounced event counter in memory.
+The identifier resets the session on app switches; it is not uploaded or stored
+as history. Password/excluded screens are skipped. This observes behaviour and
+has the same unresolved deployment concerns described above; it does not prove
+compulsive use, distress or exposure to harmful content.
+
+A threshold crossing queues `{kind:"scroll",scroll:{durationMs,events}}` with
+the existing encrypted queue and revision/retry fields. No screen text or image
+is included in this request. The server validates the metrics and scrolling
+permission, then persists only the fixed generic summary, check time and existing
+retry/consent metadata. Counts and duration are not retained in the summary or
+shared with the parent. Scroll checks use no cloud provider. Queue retention,
+revocation delays, parent sharing and seven-day summary expiry remain as already
+specified. Process restart loses the local session and reminder cooldown.
