@@ -67,3 +67,69 @@ D-05 device replacement is not implemented by account recovery. Recovery preserv
 D-13 follows the user's explicit instruction to choose Kotlin/Compose and update the architecture and agent guidance without implementing Kotlin yet. The earlier WebView decision addressed prototype UI reuse. Browser/server implementation and existing native service behaviour remain the compatibility baseline. Future native implementation needs separate build and device evidence.
 
 Keep current implementation descriptions accurate when adding approved future decisions to [Architecture](ARCHITECTURE.md). Mark planned code clearly and claim new checks in [Verification](VERIFICATION.md) only after they have run.
+
+## D-14 — Product copy and onstage service, 8 December 2026
+
+The user requested removal of academic branding and implementation explanations
+from the app, followed by a free service for an onstage real family experience.
+The interface now uses product language while preserving permission, privacy,
+uncertainty and explicit example-data labels. New Android sessions open teen
+setup without fabricated activity. Existing Java/WebView assets remain the
+installed implementation; this step does not introduce Kotlin/Compose.
+
+For the stage run, use a separate local Node/SQLite service exposed through a
+free Cloudflare Quick Tunnel. This avoids a database migration or a hosting
+account. The computer, backend and tunnel must stay running; restarting the
+tunnel changes its address. This resolves D-06 for this demonstration only.
+A stable hosted release, release signing and device capture acceptance remain
+separate work. Render Free was considered but its sleeping instances and
+nonpersistent local filesystem do not suit the current SQLite demonstration.
+
+`KAVACH_SERVICE_ORIGIN` embeds an HTTPS origin in Android builds. Configured
+builds hide the address editor; ordinary local builds retain connection setup.
+The address is configuration, not a credential. Session roles and agreement
+checks remain server enforced. The stage database is isolated under ignored
+`artifacts/stage/data/`; no existing family data is published through it.
+
+## D-15 — Guided first-run onboarding, 8 December 2026
+
+Status: user-requested direction; shared-client onboarding implemented on 8 December 2026. Android build and browser evidence are recorded in Verification; device acceptance remains pending.
+The user requires an introduction, then Parent/Teen selection, then guided
+setup for the selected role before showing Home, review panels or setup cards.
+The executable sequence and acceptance conditions are recorded in the
+[guided onboarding plan](USER_FLOWS.md#guided-onboarding-plan--8-december-2026).
+
+Retain teen-first pairing, independent approvals and server-derived roles.
+Role selection is an onboarding choice, not authentication. The existing Android bridge now compiles parent account support with
+encrypted cookies and CSRF values; physical-device verification remains open. Completed setup sections disappear; unfinished setup resumes
+after session and participation revalidation. This plan changes P-01 and the
+entry ordering of UF-01–UF-04. It does not claim implemented screens or lift
+the existing Kotlin/Compose implementation boundary in D-13.
+
+## D-16 — Exact check times in parent summaries, 8 December 2026
+
+The user requested a timestamp or app identity to help identify an incident
+when talking with the teen. Use the existing summary `created` time, displayed
+with date, seconds and the viewer's timezone in the activity list and summary
+detail. Label it Checked/Checked at. This is summary creation time; it does not
+establish when a source message was sent or when an offline screen was seen.
+Missing or invalid times show Time unavailable. No source app identity or new
+capture metadata is introduced.
+
+## D-17 — Opt-in scrolling break detection, 8 December 2026
+
+The user requested doomscrolling detection. Implement a conservative repeated
+scrolling heuristic rather than inferring mood or the meaning of viewed content.
+A new `scrollAnalysis` setting defaults to disabled (including older families)
+and requires a revised agreement approved by both people. Observe the teen's
+supported active app only: at least 60 debounced motion-bearing scroll events
+across 10 minutes, with no gap of 60 seconds. Switching apps, excluded/password
+screens, loss of capture permission, screen-off observations and agreement
+updates reset the session. Limit reminders to one per 30 minutes per running
+service. No app blocking or shortened stage-only threshold is introduced.
+
+The teen gets a break suggestion and the parent gets a fixed generic category,
+`doomscrolling`, displayed as Possible prolonged scrolling. It is low-confidence
+and remains shared as needing context. Raw scroll counts, duration, source app
+and screen content are excluded from that summary. Ordinary reading and
+browsing may produce the same pattern. No effectiveness or diagnosis is claimed.
