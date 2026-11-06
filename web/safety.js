@@ -1,4 +1,10 @@
 export const CATEGORIES = {
+  doomscrolling: {
+    label: 'Possible prolonged scrolling', color: 'amber',
+    summary: 'Repeated scrolling on one app continued for a sustained period. This may be a useful time for a break.',
+    advice: 'Pause for a moment, look away from the screen and decide whether you want to keep scrolling.',
+    parentAdvice: 'Ask whether scrolling felt hard to stop. Offer a break together without blame; reading or browsing can look similar.'
+  },
   dark_pattern: {
     label: 'Manipulative design', color: 'amber',
     summary: 'Possible pressure or manipulation in an online interface.',
