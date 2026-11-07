@@ -143,7 +143,6 @@ h1, h2, h3 { font-family: var(--font-heading); }
 .role-switch > span { color: var(--color-text-muted); font-size: .875rem; margin-right: 4px; }
 .role-switch button { min-width: 56px; min-height: 44px; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; font-size: .875rem; }
 .role-switch button.selected { background: var(--color-accent-soft); color: var(--color-accent); border-color: var(--color-accent); font-weight: 600; }
-.session-role { color: var(--color-text-muted); font-size: .875rem; }
 .content { max-width: 1200px; padding: 36px 40px 32px; margin: auto; }
 .page-heading { margin-bottom: 28px; }
 .page-heading h1 { font-size: 2rem; line-height: 1.3; letter-spacing: -.8px; margin: 0 0 8px; }
@@ -423,3 +422,20 @@ input::file-selector-button { min-height: 44px; border: 1px solid var(--color-co
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Focused first-run setup: one task before the application navigation. */
+.onboarding .entry-content { max-width: 44rem; }
+.onboarding .two-col { display: flex; flex-direction: column; }
+.onboarding .card { margin-top: var(--space-4); }
+.onboarding .entry-content > .button,
+.onboarding .entry-content > .text-button { margin-top: var(--space-4); }
+.entry-actions .button:has(.hint) { flex-direction: column; align-items: flex-start; white-space: normal; text-align: left; }
+.entry-actions .hint { font-weight: 400; }
+@media (max-width: 767px) {
+  .entry-layout { grid-template-rows: auto 1fr; }
+  .entry-story { padding: 20px; }
+  .entry-panel { padding: 24px 20px 40px; }
+}
+.entry-panel, .entry-content { min-width: 0; }
+.onboarding .code-display { overflow-wrap: anywhere; user-select: all; }
+.onboarding .connection-step > div { min-width: 0; }
