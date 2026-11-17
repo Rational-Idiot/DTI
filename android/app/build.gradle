@@ -1,5 +1,10 @@
 plugins { id 'com.android.application' }
 
+def serviceOrigin = System.getenv('KAVACH_SERVICE_ORIGIN') ?: ''
+if (serviceOrigin && !(serviceOrigin ==~ /https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?/)) {
+    throw new GradleException('KAVACH_SERVICE_ORIGIN must be an HTTPS origin without a path')
+}
+
 android {
     namespace 'in.kavach.pilot'
     compileSdk 35
@@ -9,6 +14,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName '0.1.0'
+        buildConfigField 'String', 'SERVICE_ORIGIN', '"' + serviceOrigin + '"'
     }
     buildTypes {
         debug { applicationIdSuffix '.debug'; manifestPlaceholders = [cleartextTraffic: 'true'] }
