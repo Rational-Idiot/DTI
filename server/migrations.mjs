@@ -6,7 +6,10 @@ const migrations = [
    CREATE TABLE sessions (id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, token_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, expires INTEGER NOT NULL);
    CREATE INDEX sessions_account ON sessions(account_id);
    ALTER TABLE families ADD COLUMN parent_account_id TEXT REFERENCES accounts(id);
-   CREATE UNIQUE INDEX family_parent_account ON families(parent_account_id);`
+   CREATE UNIQUE INDEX family_parent_account ON families(parent_account_id);`,
+  `ALTER TABLE families ADD COLUMN permission_epoch INTEGER NOT NULL DEFAULT 0;`,
+  `CREATE TABLE analysis_requests (family TEXT NOT NULL REFERENCES families(id) ON DELETE CASCADE, request_id TEXT NOT NULL, revision INTEGER NOT NULL, permission_epoch INTEGER NOT NULL, PRIMARY KEY (family, request_id));`,
+  `CREATE TABLE managed_apps (family TEXT NOT NULL REFERENCES families(id) ON DELETE CASCADE, package TEXT NOT NULL, label TEXT NOT NULL, blocked INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(family,package));`
 ];
 
 export function migrate(db) {
