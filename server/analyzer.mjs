@@ -24,7 +24,7 @@ export async function analyze({text = '', image = null}, config = {}) {
     const body = await response.json();
     parsed = JSON.parse(body.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}');
   } catch { throw Object.assign(new Error('The model returned an unreadable response. Please retry.'), {status: 503}); }
-  if (!parsed || typeof parsed !== 'object' || !Object.hasOwn(CATEGORIES, parsed.category) || !['low','medium','high'].includes(parsed.confidence)) {
+  if (!parsed || typeof parsed !== 'object' || (!Object.hasOwn(CATEGORIES, parsed.category)||parsed.category==='doomscrolling') || !['low','medium','high'].includes(parsed.confidence)) {
     return makeResult('uncertain', 'low', ['invalid_model_output'], 'cloud', model);
   }
   // Do not trust model-generated signal strings: allow only a fixed vocabulary.
