@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, randomInt} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {analyze} from './analyzer.mjs';
+import {analyze,makeResult} from './analyzer.mjs';
 import {migrate} from './migrations.mjs';
 import {createAccounts} from './accounts.mjs';
 
@@ -18,6 +18,8 @@ const token = () => randomBytes(32).toString('base64url');
 const origins = new Set((process.env.ALLOWED_ORIGINS || 'http://localhost:8787,http://127.0.0.1:8787,https://appassets.androidplatform.net').split(','));
 if (process.env.PUBLIC_ORIGIN) origins.add(process.env.PUBLIC_ORIGIN);
 const limits = new Map();
+const ages=['6–9','10–12','13–15','16–17'];
+const younger = age => ['6–9','10–12'].includes(age);
 const retention = 7 * 86400000;
 const clean = () => db.prepare('DELETE FROM events WHERE created < ?').run(Date.now() - retention);
 setInterval(() => {clean(); for (const [key,v] of limits) if (Date.now() > v.until) limits.delete(key);}, 60000).unref();
@@ -54,12 +56,22 @@ function currentFamily(req, previous) {
   if (family.id !== previous.id) throw Object.assign(new Error('Your connected family changed. Refresh before trying again.'), {status: 409});
   return family;
 }
+function sharedEvent(payload) {
+  // Older payloads included a client-supplied retry ID. It is operational input,
+  // not parent-facing summary data, and could contain a name or other content.
+  const {requestId, ...event} = JSON.parse(payload);
+  // Unknown-vocabulary local checks carry no supported concern category.
+  // Keep them visible, without turning ordinary UI chrome into review tasks.
+  if(event.category==='uncertain'&&event.engine==='local_ml')return {...event,reviewable:false,status:event.status==='reviewed'?'reviewed':'informational'};
+  return event;
+}
 function state(f, role) {
   clean();
   return {id: f.id, role, age: f.age, parentPaired: !!f.parent_hash, policy: JSON.parse(f.policy), revision: f.revision,
     childApproved: !!f.child_ok, parentApproved: !!f.parent_ok, paused: !!f.paused,
+    managedApps: younger(f.age) ? db.prepare('SELECT package,label,blocked FROM managed_apps WHERE family=? ORDER BY label').all(f.id).map(a=>({...a,blocked:!!a.blocked})) : [],
     active: !!(f.child_ok && f.parent_ok && !f.paused),
-    events: db.prepare('SELECT payload FROM events WHERE family = ? ORDER BY created DESC LIMIT 100').all(f.id).map(e => JSON.parse(e.payload))};
+    events: db.prepare('SELECT payload FROM events WHERE family = ? ORDER BY created DESC LIMIT 100').all(f.id).map(e => sharedEvent(e.payload))};
 }
 function send(res, status, value) {res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));}
 const accounts = createAccounts(db, {body, send, rate});
@@ -84,7 +96,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/families' && req.method === 'POST') {
         if (accounts.session(req, false)) return send(res,403,{error:'Create the teen session on a separate device. Parent accounts cannot become teen sessions.'});
         rate(`create:${req.socket.remoteAddress}`, 5);
-        const b = await body(req); const age = ['13–15','16–17'].includes(b.age) ? b.age : '13–15';
+        const b = await body(req); const age = ages.includes(b.age) ? b.age : '13–15';
         const childToken = token(); const id = token().slice(0,16); const code = String(randomInt(10000000,99999999));
         db.prepare('INSERT INTO families (id,child_hash,pair_hash,pair_expiry,age,policy,revision) VALUES (?,?,?,?,?,?,1)').run(id,hash(childToken),hash(code),Date.now()+600000,age,JSON.stringify({shareUncertain:true,visualAnalysis:false,cloudAnalysis:false}));
         return send(res,201,{token:childToken,code,expiresIn:600,state:state(db.prepare('SELECT * FROM families WHERE id=?').get(id),'child')});
@@ -106,11 +118,41 @@ const server = http.createServer(async (req, res) => {
       }
       let {family:f,role} = auth(req);
       if (url.pathname === '/api/state' && req.method === 'GET') return send(res,200,state(f,role));
+      if(url.pathname==='/api/age'&&req.method==='POST'){
+        if(role!=='parent')return send(res,403,{error:'Only the parent can change the age group.'});
+        const b=await body(req);f=currentFamily(req,f);
+        if(!ages.includes(b.age))return send(res,400,{error:'Choose a supported age group.'});
+        if(b.revision!==f.revision)return send(res,409,{error:'Refresh the family before changing the age group.'});
+        db.prepare('UPDATE families SET age=?,revision=revision+1,child_ok=0,parent_ok=0 WHERE id=?').run(b.age,f.id);
+        return send(res,200,state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),role));
+      }
+      if(url.pathname==='/api/apps'&&req.method==='POST'){
+        if(role!=='child')return send(res,403,{error:'Share the app list from the child’s phone.'});
+        const b=await body(req);f=currentFamily(req,f);
+        if(!younger(f.age)||!f.parent_hash)return send(res,403,{error:'App limits are available for paired children aged 6–12.'});
+        if(!Array.isArray(b.apps)||b.apps.length>200||b.apps.some(a=>!a||typeof a.package!=='string'||!/^[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$/.test(a.package)||a.package.length>180||typeof a.label!=='string'||!a.label.trim()||a.label.length>80)||new Set(b.apps.map(a=>a.package)).size!==b.apps.length)return send(res,400,{error:'Share a supported app list from the phone.'});
+        db.exec('BEGIN IMMEDIATE');try{
+          const insert=db.prepare('INSERT INTO managed_apps(family,package,label) VALUES (?,?,?) ON CONFLICT(family,package) DO UPDATE SET label=excluded.label');
+          for(const app of b.apps)insert.run(f.id,app.package,app.label.trim());
+          db.exec('COMMIT');
+        }catch(e){db.exec('ROLLBACK');throw e;}
+        return send(res,200,state(f,role));
+      }
+      const appRule=url.pathname.match(/^\/api\/apps\/([a-zA-Z0-9_.]{3,180})$/);
+      if(appRule&&req.method==='POST'){
+        if(role!=='parent')return send(res,403,{error:'Only the parent can set app rules.'});
+        const b=await body(req);f=currentFamily(req,f);
+        if(!younger(f.age))return send(res,403,{error:'Parent-managed app limits are for ages 6–12.'});
+        if(typeof b.blocked!=='boolean')return send(res,400,{error:'Choose allow or disallow.'});
+        const updated=db.prepare('UPDATE managed_apps SET blocked=? WHERE family=? AND package=?').run(b.blocked?1:0,f.id,appRule[1]);
+        if(!updated.changes)return send(res,404,{error:'Refresh the app list from the child’s phone first.'});
+        return send(res,200,state(f,role));
+      }
       if (url.pathname === '/api/policy' && req.method === 'POST') {
         const b = await body(req);
         f = currentFamily(req, f);
         if (b.revision !== f.revision) return send(res,409,{error:'The agreement changed. Refresh and review it again.'});
-        const p = {shareUncertain:true, visualAnalysis:b.visualAnalysis === true, cloudAnalysis:b.cloudAnalysis === true};
+        const p = {shareUncertain:true, visualAnalysis:b.visualAnalysis === true, cloudAnalysis:b.cloudAnalysis === true, scrollAnalysis:b.scrollAnalysis === true};
         db.prepare('UPDATE families SET policy=?,revision=revision+1,child_ok=0,parent_ok=0 WHERE id=?').run(JSON.stringify(p),f.id);
         return send(res,200,state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),role));
       }
@@ -119,14 +161,14 @@ const server = http.createServer(async (req, res) => {
         f = currentFamily(req, f);
         if (b.revision !== f.revision) return send(res,409,{error:'The agreement changed. Refresh and review it again.'});
         if (b.approve !== true && b.approve !== false) return send(res,400,{error:'Choose approve or revoke.'});
-        db.prepare(`UPDATE families SET ${role === 'child' ? 'child_ok' : 'parent_ok'}=? WHERE id=?`).run(b.approve ? 1 : 0,f.id);
+        db.prepare(`UPDATE families SET ${role === 'child' ? 'child_ok' : 'parent_ok'}=?,permission_epoch=permission_epoch+? WHERE id=?`).run(b.approve ? 1 : 0,b.approve ? 0 : 1,f.id);
         return send(res,200,state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),role));
       }
       if (url.pathname === '/api/pause' && req.method === 'POST') {
         const b = await body(req);
         f = currentFamily(req, f);
         if (typeof b.paused !== 'boolean') return send(res,400,{error:'Choose whether checks should be paused.'});
-        db.prepare('UPDATE families SET paused=? WHERE id=?').run(b.paused ? 1 : 0,f.id);
+        db.prepare('UPDATE families SET paused=?,permission_epoch=permission_epoch+? WHERE id=?').run(b.paused ? 1 : 0,b.paused ? 1 : 0,f.id);
         return send(res,200,state(db.prepare('SELECT * FROM families WHERE id=?').get(f.id),role));
       }
       const reviewMatch = url.pathname.match(/^\/api\/events\/([a-zA-Z0-9_-]{1,80})\/review$/);
@@ -137,7 +179,8 @@ const server = http.createServer(async (req, res) => {
         if (typeof b.reviewed !== 'boolean') return send(res,400,{error:'Choose whether this summary has been reviewed.'});
         const row = db.prepare('SELECT payload FROM events WHERE id=? AND family=?').get(reviewMatch[1],f.id);
         if (!row) return send(res,404,{error:'This summary is no longer available.'});
-        const event = {...JSON.parse(row.payload),status:b.reviewed ? 'reviewed' : 'new'};
+        if(sharedEvent(row.payload).reviewable===false)return send(res,400,{error:'This informational check does not need a review.'});
+        const event = {...sharedEvent(row.payload),status:b.reviewed ? 'reviewed' : 'new'};
         db.prepare('UPDATE events SET payload=? WHERE id=? AND family=?').run(JSON.stringify(event),reviewMatch[1],f.id);
         return send(res,200,event);
       }
@@ -152,25 +195,48 @@ const server = http.createServer(async (req, res) => {
         rate(`analysis:${f.id}`, 12);
         const b = await body(req);
         const current = currentFamily(req, f);
-        if (current.revision !== f.revision || !current.child_ok || !current.parent_ok || current.paused) return send(res,403,{error:'Permission changed during analysis. The result was discarded.'});
+        const rawRequestId = typeof b.requestId === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(b.requestId) ? b.requestId : token();
+        // Bind an unfinished retry to the participation under which its first
+        // upload began. Keep only a family-scoped hash, never captured content.
+        const requestId = 'sha256:' + hash(f.id + ':' + rawRequestId);
+        db.prepare('INSERT OR IGNORE INTO analysis_requests (family,request_id,revision,permission_epoch) VALUES (?,?,?,?)').run(f.id,requestId,f.revision,f.permission_epoch);
+        if (current.revision !== f.revision || current.permission_epoch !== f.permission_epoch || !current.child_ok || !current.parent_ok || current.paused) return send(res,403,{error:'Permission changed during analysis. The result was discarded.'});
+        // Native queue entries carry their capture revision. Fresh approvals
+        // cannot authorise content captured under an older agreement.
+        if (b.revision !== undefined && b.revision !== current.revision) return send(res,409,{error:'The agreement changed. Discard this check and use the current agreement.'});
+        const attempt = db.prepare('SELECT revision,permission_epoch FROM analysis_requests WHERE family=? AND request_id=?').get(f.id,requestId);
+        if (attempt.revision !== current.revision || attempt.permission_epoch !== current.permission_epoch) return send(res,403,{error:'Permission changed for this check. Discard it and submit a fresh check.'});
         const policy = JSON.parse(current.policy);
+        const scrolling = b.kind === 'scroll';
+        if(scrolling){
+          if(!policy.scrollAnalysis)return send(res,403,{error:'Both people must approve scrolling reminders first.'});
+          if(b.text!==undefined||b.image!==undefined||!b.scroll||!Number.isSafeInteger(b.scroll.durationMs)||b.scroll.durationMs<600000||b.scroll.durationMs>86400000||!Number.isSafeInteger(b.scroll.events)||b.scroll.events<60||b.scroll.events>200000)return send(res,400,{error:'Scrolling checks need a supported duration and event count, without screen content.'});
+        }else{
         if (typeof b.text !== 'string' || b.text.length > 12000) return send(res,400,{error:'Text must be a string under 12,000 characters.'});
         if (!b.text.trim() && !b.image) return send(res,400,{error:'Add text or an image to check.'});
         if (b.image && (!policy.visualAnalysis || !['image/png','image/jpeg','image/webp'].includes(b.image.mimeType) || typeof b.image.data !== 'string' || b.image.data.length > 2000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.image.data))) return send(res,400,{error:'Image analysis needs shared permission and a supported image under 1.5 MB.'});
         if (process.env.GEMINI_API_KEY && !policy.cloudAnalysis) return send(res,403,{error:'Both people must agree to cloud processing before using the configured cloud model.'});
-        const requestId = typeof b.requestId === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(b.requestId) ? b.requestId : token();
-        const existing = db.prepare('SELECT payload FROM events WHERE family=? AND request_id=?').get(f.id, requestId);
-        if (existing) return send(res,200,JSON.parse(existing.payload));
-        const result = await analyze({text:b.text,image:b.image});
-        // Recheck consent after awaiting external inference. Do not store a result after revocation.
+        }
+        const existing = db.prepare('SELECT payload FROM events WHERE family=? AND request_id IN (?,?)').get(f.id, requestId, rawRequestId);
+        if (existing) {
+          db.prepare('DELETE FROM analysis_requests WHERE family=? AND request_id=?').run(f.id,requestId);
+          return send(res,200,sharedEvent(existing.payload));
+        }
+        const result = scrolling ? makeResult('doomscrolling','low',[],'device_rules',null) : await analyze({text:b.text,image:b.image});
+        // An intervening pause/withdrawal invalidates this request even if both
+        // approvals and participation have since been restored.
         const latest = db.prepare('SELECT * FROM families WHERE id=?').get(f.id);
-        if (!latest || latest.revision !== f.revision || !latest.child_ok || !latest.parent_ok || latest.paused) return send(res,403,{error:'Permission changed during analysis. The result was discarded.'});
-        const event = {...result,id:token().slice(0,16),created:Date.now(),source:b.image ? 'Screen image' : 'Screen text',status:'new',requestId};
+        if (!latest || latest.revision !== f.revision || latest.permission_epoch !== f.permission_epoch || !latest.child_ok || !latest.parent_ok || latest.paused) return send(res,403,{error:'Permission changed during analysis. The result was discarded.'});
+        const event = {...result,id:token().slice(0,16),created:Date.now(),source:scrolling ? 'Scrolling pattern' : b.image ? 'Screen image' : 'Screen text',status:'new'};
         // Privacy boundary: only fixed generic guidance and classifications reach disk or parents.
         // Even model-produced evidence tags stay out of the shared event.
         event.signals = [];
         db.prepare('INSERT OR IGNORE INTO events (id,family,created,payload,request_id) VALUES (?,?,?,?,?)').run(event.id,f.id,event.created,JSON.stringify(event),requestId);
-        return send(res,200,JSON.parse(db.prepare('SELECT payload FROM events WHERE family=? AND request_id=?').get(f.id,requestId).payload));
+        // Successful checks use the event's retry key. Unfinished bindings stay
+        // durable so restored approvals, restarts or summary deletion cannot
+        // revive a capture whose participation was interrupted.
+        db.prepare('DELETE FROM analysis_requests WHERE family=? AND request_id=?').run(f.id,requestId);
+        return send(res,200,sharedEvent(db.prepare('SELECT payload FROM events WHERE family=? AND request_id=?').get(f.id,requestId).payload));
       }
       return send(res,404,{error:'Endpoint not found.'});
     }
