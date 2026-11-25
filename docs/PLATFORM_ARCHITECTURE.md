@@ -6,6 +6,8 @@ The proposed platform keeps the shared browser/Android interface and evolves the
 
 This is a target design. The current WebView, Node and SQLite implementation is described in [Architecture](ARCHITECTURE.md). No hosting provider, identity vendor, database replacement or notification service is selected here.
 
+The local identity/session module and forward SQLite migrations are now implemented. Parent browsers can reconnect to an account-linked family; explicit membership/device records, outbox and operational modules below remain target work. See [Implementation](IMPLEMENTATION.md) for the concrete boundary.
+
 ## System boundaries
 
 ```mermaid

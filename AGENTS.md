@@ -21,6 +21,7 @@ Kavach is an academic online safety prototype for Indian families with teenagers
 | `web/safety.js` | Fixed concern categories, summaries, advice and rules |
 | `web/classifier.js`, `web/model.js` | Browser classifier and generated model |
 | `server/index.mjs` | HTTP API, authorisation, consent, SQLite persistence and retention |
+| `server/accounts.mjs`, `server/migrations.mjs` | Parent accounts, recovery, cookie/CSRF checks, expiring sessions and versioned database migrations |
 | `server/analyzer.mjs` | Local/cloud classification and constrained provider responses |
 | `android/app/src/main/java/in/kavach/pilot/` | WebView bridge, capture, notifications and encrypted queue |
 | `android/app/src/main/assets/` | Copied web assets; edit `web/`, then run the sync script |
@@ -76,7 +77,7 @@ The backend requires Node.js 22.13+. There are no npm runtime dependencies. Star
 
 Android uses Android Gradle Plugin 8.9.2, Gradle 8.11.1 or newer within major version 8, API 35 and build-tools 35.0.0. Java source/target is 17; the build script selects `/usr/lib/jvm/java-21-openjdk` when available. Keep these versions coordinated. Do not upgrade to Gradle 9 merely because it is the system default. `KAVACH_GRADLE` selects a specific executable.
 
-The script currently checks the Gradle major version only; verify the actual version meets the minimum when diagnosing a build. Installing Gradle alone does not establish a successful APK build.
+The script checks the minimum and major version. A successful APK build is recorded in `docs/IMPLEMENTATION.md`; physical-device acceptance remains separate.
 
 For the existing browser checks, run the server and an isolated Firefox process in separate terminals:
 
@@ -93,6 +94,7 @@ Then run:
 
 ```bash
 node scripts/browser-test.mjs
+node scripts/browser-accounts-test.mjs
 ```
 
 The browser script writes screenshots into `docs/screenshots/`. Update assertions deliberately when navigation or approved copy changes. Keep checks for role isolation, review persistence/undo, private-content exclusion, dual approval, paused status, dialogs and narrow screens.

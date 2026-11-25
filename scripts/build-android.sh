@@ -25,7 +25,7 @@ if [[ -z "$gradle_cmd" ]]; then
   fi
 fi
 gradle_version="$("$gradle_cmd" --version)"
-if ! [[ "$gradle_version" =~ Gradle\ 8\. ]]; then
+if ! [[ "$gradle_version" =~ Gradle\ 8\.([0-9]+)(\.([0-9]+))? ]] || (( 10#${BASH_REMATCH[1]:-0} < 11 )) || { (( 10#${BASH_REMATCH[1]:-0} == 11 )) && (( 10#${BASH_REMATCH[3]:-0} < 1 )); }; then
   echo 'This project requires Gradle 8.11.1 or newer within major version 8. System Gradle 9 is not supported.' >&2
   exit 1
 fi

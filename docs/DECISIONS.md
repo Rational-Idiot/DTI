@@ -2,7 +2,7 @@
 
 Draft · 26 November 2026 · [Blueprint](PLATFORM.md).
 
-The user requested documentation before the next app/platform implementation and will provide clearer product instructions. The choices below make assumptions visible so they can be refined without silently becoming commitments.
+The user requested documentation first, then authorised starting implementation in the listed phases and creating a teammate repository. The choices below distinguish working local defaults from decisions still needed for a hosted product.
 
 ## Direction established in this conversation
 
@@ -22,8 +22,8 @@ The prototype's minimal parent summaries, separate roles and shared participatio
 | --- | --- | --- | --- |
 | D-01 | Audience, purpose and first-release geography | Continue the parent/teen, India-first context with synthetic testing initially | Determines onboarding, age handling, support and deployment assessment |
 | D-02 | First-release clients and priority | Android teen client and parent web dashboard; keep shared UI | Avoids promising unsupported iOS/background capture or rebuilding every client at once |
-| D-03 | Identity and recovery | Durable parent account; minimal teen identity; authentication provider/method unselected | Determines sessions, contact data, sign-in screens, abuse controls and account recovery |
-| D-04 | Family structure and connection order | One parent/one teen initially; parent-first invitation proposed, teen-first alternative retained | Current demo is teen-first; multiple guardians/teens change visibility and approval rules |
+| D-03 | Identity and recovery | Implemented local default: parent username/password plus a single-use recovery code; no external provider; teen retains its separate device session | Hosted identity, relationship verification and lost-code support remain open |
+| D-04 | Family structure and connection order | Implemented local default: one parent/one teen; teen creates an expiring code, signed-in parent exchanges it | Parent-first invitations, renewal/cancellation and additional members remain future work |
 | D-05 | Replacement device and offline lease | Explicit re-pairing and fresh participation confirmation; reassess the current 24-hour lease | Prevents recovered adult credentials or an old phone from silently restoring capture |
 | D-06 | Persistence, hosting and operating budget | Modular Node service plus relational persistence; provider/region/database choice pending | Determines migration, backups, secret handling, deployment and cost |
 | D-07 | Leaving, deletion and export rights | Preserve current either-role shared-data controls until an explicit replacement policy exists | Family deletion, self-account deletion, orphaned families and offline cleanup need different consequences |
@@ -33,7 +33,7 @@ The prototype's minimal parent summaries, separate roles and shared participatio
 | D-11 | Support, safeguarding and real-data readiness | Synthetic adult review first; operator responsibilities and escalation process pending | A production support promise needs real staffing and a response procedure |
 | D-12 | Commercial scope and later platforms | No billing, school portal, location tools or iOS capture in the candidate first release | Avoids building unrelated flows without a product decision |
 
-These are open decisions, not permission questions waiting for an answer in the current turn. Independent documentation work can proceed. Dependent implementation must use the user's later direction and record the choice.
+These are not permission questions waiting for an answer. The user authorised local implementation; D-03/D-04 use reversible defaults described below. Other open choices remain explicit and do not imply authority to select paid services, deploy publicly or begin a real-data pilot.
 
 ## Decisions to make before each milestone
 
@@ -53,6 +53,12 @@ For each accepted decision, add its date, status, user direction, chosen behavio
 
 | Decision ID | Status | Date | Chosen behavior | Affected documents |
 | --- | --- | --- | --- | --- |
-| Pending | No new platform choices confirmed | 26 November 2026 | Await clearer instructions; keep the proposals explicit | Product, journeys, architecture, data/API and roadmap |
+| D-03 | Implemented local default | 26 November 2026 | Username/password parent identity, 7-day cookie sessions, saved single-use recovery code; recovery revokes old parent sessions and does not grant a teen role | P-01/P-02/P-12; UF-01/UF-07; Architecture and Implementation |
+| D-04 | Implemented local default | 26 November 2026 | Retain teen-first, one parent/one teen pairing and separate approvals; parent account can reconnect from another browser | P-03/P-06; UF-02; Data/API and Roadmap |
+| D-06 | Local foundation only | 26 November 2026 | Retain Node/SQLite; apply versioned forward migrations preserving prototype data; hosting/provider/backup choices stay open | Architecture, Implementation and Roadmap |
+
+These defaults follow the instruction to start implementation, rather than a claim that the user selected a specific authentication protocol. Username/password plus a saved code keeps teammate setup independent of email/SMS vendors. Losing both the password and recovery code currently has no supported recovery path. A hosted release can replace the identity adapter after its requirements are chosen.
+
+D-05 device replacement is not implemented by account recovery. Recovery preserves the existing family relationship and agreement state, revokes parent browser sessions and issues no teen credential or approval. A replacement teen phone still needs the future device-binding and fresh-participation flow. D-07 remains unchanged: either existing family role can delete summaries or the family; deleting the family leaves the parent account available with an empty Home. Account deletion is future lifecycle work.
 
 Do not rewrite the implemented [Architecture](ARCHITECTURE.md) or claim new checks in [Verification](VERIFICATION.md) until code and evidence support the corresponding change.
