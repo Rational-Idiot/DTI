@@ -10,7 +10,7 @@
 ## Desktop client (browser)
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Rational-Idiot/DTI
 cd DTI
 npm start
 ```

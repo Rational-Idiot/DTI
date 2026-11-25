@@ -18,6 +18,8 @@ Build the platform through end-to-end slices with visible acceptance evidence. T
 
 The user has now requested implementation in this sequence. M0 working defaults and their limits are recorded in [Decisions](DECISIONS.md). M1 compilation and the first browser/account slice of M2 are implemented; M1 device acceptance and the remaining M2 invitation/device lifecycle work are open. M3–M6 remain planned. Successful browser checks do not close a native-device gate.
 
+Android direction update (D-13): future Android implementation uses Kotlin with Jetpack Compose and preserves the browser's design language through native components. The user has requested documentation only at this point; do not start Kotlin sources or Compose build setup yet. When implementation is requested, the Compose client needs its own build and device baseline. Existing M1 APK evidence covers the Java/WebView prototype.
+
 ## Current progress
 
 | Phase | Recorded progress | Remaining gate |
