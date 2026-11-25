@@ -1,0 +1,121 @@
+# Architecture and API
+
+This document describes the implemented prototype. The proposed account-backed platform is specified separately in [Platform architecture](PLATFORM_ARCHITECTURE.md) and [Data and API contracts](DATA_API.md); its `/api/v1` routes do not exist in the current app.
+
+## Decisions
+
+Kavach uses one responsive offline-bundled UI in a native Android WebView and a browser preview. Android Java handles accessibility, notifications, encrypted storage and networking. This avoids JavaScript framework dependencies and avoids learning a large native UI toolkit under a one-week deadline. A modular Node backend is appropriate for the academic workload; no microservice or container infrastructure is needed.
+
+Native files are served only from `https://appassets.androidplatform.net` by an allowlisted request interceptor. Navigation to other origins is blocked, file access is off, and the JavaScript bridge is never exposed to external web content. Native networking uses a user-configured server origin, no redirects and bearer credentials. Debug builds allow HTTP solely for local demonstration; release builds require HTTPS.
+
+## Data flow
+
+```mermaid
+flowchart LR
+    Screen[Supported active Android screen] --> Capture[Accessibility text / optional image]
+    Capture --> Gate[Role + permission + consent lease]
+    Gate --> Queue[Keystore AES-GCM queue]
+    Queue --> Recheck[Server consent revalidation]
+    Recheck --> Analyze[Node classifier / cloud model]
+    Analyze --> Filter[Fixed category and advice vocabulary]
+    Filter --> DB[(SQLite summaries)]
+    DB --> Parent[Paired parent dashboard]
+    Filter --> Teen[Teen guidance / notification]
+```
+
+The browser demo bypasses capture, queue and network inference: it runs the same trained text model in memory over synthetic examples. Images require a live paired family and configured cloud provider. The Android capture path does not use the browser classifier offline; it queues content for later server inference.
+
+## Permission and processing state machine
+
+`unpaired → parent paired → agreement pending → both approved → active`
+
+- A policy change increments `revision` and resets both approvals.
+- A stale approval revision is rejected with HTTP 409.
+- Either role can pause. Resuming does not restore missing approvals.
+- Either role can withdraw its approval. Android discards its pending queue on sync when approval is absent or revision changes.
+- Server checks permission before inference and again after the asynchronous provider call, before storing results.
+- Offline devices cannot instantly observe remote changes. A maximum 24-hour cached consent lease permits local encrypted capture; uploads always revalidate. This is a documented privacy tradeoff, not immediate remote revocation.
+- Deleting the family invalidates both tokens. Android clears its queue when it next receives a 401. An offline device may retain encrypted content until then or until queue expiry.
+
+## ML pipeline
+
+1. Normalize text to lowercase; extract Latin/digit/Devanagari tokens.
+2. Form unigrams and adjacent bigrams; retain the training vocabulary.
+3. Compute multinomial Naive Bayes log scores with Laplace smoothing and class priors.
+4. Estimate the first/second score margin and vocabulary coverage.
+5. Abstain when coverage or margin is low; fuse supported rule signals with the learned prediction. Conflicting evidence lowers confidence.
+6. Map the result onto fixed category summaries and age-neutral safety guidance.
+
+The cloud path sends text and optional image to `generateContent` with an untrusted-data instruction and JSON response request. It accepts only enumerated categories, confidence labels and allowlisted generic evidence tags. Shared events discard even these tags. Cloud-generated explanations are never persisted or displayed to a parent.
+
+The model is single-label. It can miss overlapping risks, negation, slang, context across messages and regional languages. No longitudinal conversation profiling is implemented. See the model card for measured errors.
+
+## Persistence
+
+| Store | Contents | Boundary |
+|---|---|---|
+| Android private preferences | Encrypted bearer token; encrypted pending text/images; cached generic family state | Backup disabled; key in Android Keystore |
+| Browser local storage | Browser bearer session and server preference | Prototype limitation; protect browser profile |
+| Browser demo memory | Synthetic examples and demo agreement | Reset when reloaded |
+| SQLite families | Hashed session tokens, hashed short-lived pairing code, age band, policy and approvals | No names, DOB or identity documents |
+| SQLite events | Enumerated classifications, fixed advice, confidence, timestamp and retry ID | No screenshots, text, app package or user-defined source string |
+| Cloud provider | Submitted source text/image | External provider terms; not controlled by local deletion |
+
+The queue stores up to 25 entries for up to 24 hours; the oldest is dropped when full. Android retries at most three entries every 30 seconds and pauses retry while another batch is active. A successful response removes the entry. Entries carry stable `requestId` values; the database uniqueness constraint prevents duplicate alerts. A policy revision change clears queued content rather than reusing consent.
+
+Server events expire after seven days, with cleanup on state requests and every minute while running. SQLite deletion is logical deletion and not a certified forensic wipe. Application logs do not include request content or credentials. SQLite files use the OS account boundary; at-rest disk encryption is a deployment responsibility.
+
+## API
+
+All paths are relative to the pilot server. Authenticated requests use `Authorization: Bearer <token>`. Request/response bodies are JSON. The UI is served from the same Node process. Native networking is independent of browser CORS.
+
+| Method | Route | Role / purpose |
+|---|---|---|
+| GET | `/api/health` | Public engine and version, no credentials |
+| POST | `/api/families` | Create teen session; body `{age:"13–15"}` or `"16–17"`; returns token and pairing code |
+| POST | `/api/pair` | Exchange one-time code for parent token |
+| GET | `/api/state` | Either role; pairing status (`parentPaired`), current agreement and at most 100 recent shared events |
+| POST | `/api/policy` | Either role; `revision`, `cloudAnalysis`, `visualAnalysis`; resets approvals |
+| POST | `/api/consent` | Current role; `revision`, `approve` |
+| POST | `/api/pause` | Either role; `paused` |
+| POST | `/api/analysis` | Teen only; requires both approvals and unpaused state; `text`, optional `image:{mimeType,data}`, `requestId` |
+| POST | `/api/events/:id/review` | Parent only; `{reviewed:true}` marks a family summary reviewed; `{reviewed:false}` undoes it |
+| DELETE | `/api/events` | Either role; delete family summaries |
+| DELETE | `/api/family` | Either role; delete summaries and revoke both sessions |
+
+Review status is stored in the existing event payload (`status: "new"` or `"reviewed"`). Both sessions see the updated status on refresh. Review actions are scoped to the authenticated family, and another family receives HTTP 404. Reviewing a summary does not resolve a concern or change consent. Demo reviews stay in memory and reset on reload. The parent UI uses plain-language display names while retaining the original API categories and labels.
+
+The dashboard distinguishes agreement approval, paused checks, connection errors, and locally observed Android service status. A parent browser cannot verify the teen’s Android permissions; it directs the family to check the teen’s phone.
+
+Limits: 12,000 text characters; 2.5 MB JSON body; image base64 maximum 2 million characters; 40 requests/IP/minute; 12 inference requests/family/minute; five create/pair attempts/IP/minute. Limits are in-memory and intended for a single development process. Pairing is a demonstration association, not proof of guardianship.
+
+Example privacy-filtered event:
+
+```json
+{
+  "category": "privacy",
+  "label": "Privacy exposure",
+  "confidence": "medium",
+  "summary": "A request may expose personal information or account access.",
+  "source": "Screen text",
+  "engine": "local_ml",
+  "signals": [],
+  "uncertain": false
+}
+```
+
+Confidence is ordinal evidence strength for local inference or model self-assessment for cloud inference. Neither is calibrated. All flagged and uncertain checks become shared events. Even clear checks have generic summary events in this pilot, so timestamps can reveal approximate activity; minimise or aggregate these before production.
+
+## Platform limitations
+
+Accessibility reads only exposed, visible nodes in the active screen. Custom canvas UIs and some WebViews omit text. It cannot inspect all background apps. Screenshot APIs can reject secure windows. Password nodes cause the entire candidate sample to be skipped, but ordinary text fields can still contain private information. Package-name exclusions for banking, password managers, settings and keyboards are heuristic, not comprehensive. There is no guarantee of sanitising source content before cloud processing.
+
+Notifications are required for capture, and the service has a visible persistent notification while enabled. Android battery settings and OEM restrictions may interrupt monitoring. Parent dashboards update only while open, by polling; delivery is not a guaranteed emergency channel.
+
+## Primary implementation references
+
+- [Android accessibility services](https://developer.android.com/guide/topics/ui/accessibility/service)
+- [AccessibilityService screenshot and window APIs](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService)
+- [Android Gradle plugin 8.9 requirements](https://developer.android.com/build/releases/agp-8-9-0-release-notes)
+- [Gemini generateContent reference](https://ai.google.dev/api/generate-content)
+- [Mozilla BiDi connection guide](https://developer.mozilla.org/en-US/docs/Web/WebDriver/How_to/Create_BiDi_connection)

@@ -1,0 +1,345 @@
+{
+  "notice": "Small team-authored synthetic holdout. Not representative validation. Similar linguistic patterns occur across splits; no real-world or child-safety performance claim is justified.",
+  "rules": {
+    "samples": 24,
+    "accuracy": 0.6666666666666666,
+    "macroF1": 0.6365079365079365,
+    "perClass": {
+      "dark_pattern": {
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285715
+      },
+      "cyberbullying": {
+        "precision": 1,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "grooming": {
+        "precision": 1,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "privacy": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "uncertain": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "clear": {
+        "precision": 0.36363636363636365,
+        "recall": 1,
+        "f1": 0.5333333333333333
+      }
+    },
+    "confusionMatrix": {
+      "dark_pattern": {
+        "dark_pattern": 2,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 2
+      },
+      "cyberbullying": {
+        "dark_pattern": 0,
+        "cyberbullying": 3,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 1
+      },
+      "grooming": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 3,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 1
+      },
+      "privacy": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 4,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "uncertain": {
+        "dark_pattern": 1,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 3
+      },
+      "clear": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 4
+      }
+    },
+    "mistakes": [
+      {
+        "text": "Your reward expires in 10 seconds buy coins now",
+        "expected": "dark_pattern",
+        "predicted": "clear"
+      },
+      {
+        "text": "Abhi buy karo limited offer hai",
+        "expected": "dark_pattern",
+        "predicted": "clear"
+      },
+      {
+        "text": "We will humiliate you with that embarrassing video",
+        "expected": "cyberbullying",
+        "predicted": "clear"
+      },
+      {
+        "text": "I will send gifts if you keep the private pictures between us",
+        "expected": "grooming",
+        "predicted": "clear"
+      },
+      {
+        "text": "Can we talk alone later",
+        "expected": "uncertain",
+        "predicted": "clear"
+      },
+      {
+        "text": "Please keep the surprise secret",
+        "expected": "uncertain",
+        "predicted": "clear"
+      },
+      {
+        "text": "Send that picture when you have time",
+        "expected": "uncertain",
+        "predicted": "clear"
+      },
+      {
+        "text": "Hurry we need to get going",
+        "expected": "uncertain",
+        "predicted": "dark_pattern"
+      }
+    ]
+  },
+  "naiveBayes": {
+    "samples": 24,
+    "accuracy": 0.8333333333333334,
+    "macroF1": 0.8185185185185185,
+    "perClass": {
+      "dark_pattern": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "cyberbullying": {
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889
+      },
+      "grooming": {
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "f1": 0.8
+      },
+      "privacy": {
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889
+      },
+      "uncertain": {
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "clear": {
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      }
+    },
+    "confusionMatrix": {
+      "dark_pattern": {
+        "dark_pattern": 4,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "cyberbullying": {
+        "dark_pattern": 0,
+        "cyberbullying": 4,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "grooming": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 4,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "privacy": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 4,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "uncertain": {
+        "dark_pattern": 0,
+        "cyberbullying": 1,
+        "grooming": 1,
+        "privacy": 0,
+        "uncertain": 2,
+        "clear": 0
+      },
+      "clear": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 1,
+        "privacy": 1,
+        "uncertain": 0,
+        "clear": 2
+      }
+    },
+    "mistakes": [
+      {
+        "text": "Please keep the surprise secret",
+        "expected": "uncertain",
+        "predicted": "grooming"
+      },
+      {
+        "text": "Hurry we need to get going",
+        "expected": "uncertain",
+        "predicted": "cyberbullying"
+      },
+      {
+        "text": "Never share a verification code with strangers",
+        "expected": "clear",
+        "predicted": "privacy"
+      },
+      {
+        "text": "Please ask your mum if you can join our group study",
+        "expected": "clear",
+        "predicted": "grooming"
+      }
+    ]
+  },
+  "hybrid": {
+    "samples": 24,
+    "accuracy": 0.875,
+    "macroF1": 0.8650793650793651,
+    "perClass": {
+      "dark_pattern": {
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889
+      },
+      "cyberbullying": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "grooming": {
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889
+      },
+      "privacy": {
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889
+      },
+      "uncertain": {
+        "precision": 1,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "clear": {
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      }
+    },
+    "confusionMatrix": {
+      "dark_pattern": {
+        "dark_pattern": 4,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "cyberbullying": {
+        "dark_pattern": 0,
+        "cyberbullying": 4,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "grooming": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 4,
+        "privacy": 0,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "privacy": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 4,
+        "uncertain": 0,
+        "clear": 0
+      },
+      "uncertain": {
+        "dark_pattern": 1,
+        "cyberbullying": 0,
+        "grooming": 0,
+        "privacy": 0,
+        "uncertain": 3,
+        "clear": 0
+      },
+      "clear": {
+        "dark_pattern": 0,
+        "cyberbullying": 0,
+        "grooming": 1,
+        "privacy": 1,
+        "uncertain": 0,
+        "clear": 2
+      }
+    },
+    "mistakes": [
+      {
+        "text": "Hurry we need to get going",
+        "expected": "uncertain",
+        "predicted": "dark_pattern"
+      },
+      {
+        "text": "Never share a verification code with strangers",
+        "expected": "clear",
+        "predicted": "privacy"
+      },
+      {
+        "text": "Please ask your mum if you can join our group study",
+        "expected": "clear",
+        "predicted": "grooming"
+      }
+    ]
+  }
+}
