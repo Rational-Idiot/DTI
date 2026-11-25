@@ -173,13 +173,16 @@ test('migrations preserve prototype families and summaries, are repeatable, and 
   try {
     db.exec(`CREATE TABLE families (id TEXT PRIMARY KEY, child_hash TEXT UNIQUE, parent_hash TEXT UNIQUE, pair_hash TEXT, pair_expiry INTEGER, age TEXT, policy TEXT, revision INTEGER, child_ok INTEGER DEFAULT 0, parent_ok INTEGER DEFAULT 0, paused INTEGER DEFAULT 0);
     CREATE TABLE events (id TEXT PRIMARY KEY, family TEXT, created INTEGER, payload TEXT, request_id TEXT, UNIQUE(family,request_id));
-    INSERT INTO families (id,child_hash,age,policy,revision) VALUES ('old-family','old-hash','13–15','{}',1);
+    INSERT INTO families (id,child_hash,age,policy,revision,child_ok,parent_ok,paused) VALUES ('old-family','old-hash','13–15','{}',1,1,1,1);
     INSERT INTO events VALUES ('old-event','old-family',1,'{}','old-request');`);
     migrate(db); migrate(db);
     assert.equal(db.prepare('SELECT * FROM families').get().child_hash,'old-hash');
     assert.equal(db.prepare('SELECT * FROM families').get().parent_account_id,null);
+    assert.equal(db.prepare('SELECT * FROM families').get().permission_epoch,0);
+    const family = db.prepare('SELECT * FROM families').get();
+    assert.deepEqual([family.revision,family.child_ok,family.parent_ok,family.paused],[1,1,1,1]);
     assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,1);
-    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,2);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,4);
     db.exec('INSERT INTO schema_migrations VALUES (999,0)');
     assert.throws(()=>migrate(db),/newer than this application/);
   } finally {db.close();}
