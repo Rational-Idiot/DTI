@@ -14,7 +14,7 @@ async function wait(expression,target=context){for(let i=0;i<200;i++){if(await e
 async function click(selector,target=context){await evaluate(`{const el=[...document.querySelectorAll(${JSON.stringify(selector)})].find(el=>el.getClientRects().length);if(!el)throw new Error('No visible control: '+${JSON.stringify(selector)});el.focus();el.click();}`,target);}
 async function page(name,target=context){if(name==='lab'){await page('learn',target);await click('[data-page="lab"]',target);}else await click(`[data-page="${name}"]`,target);}
 async function viewport(width,height=1000,target=context){await command('browsingContext.setViewport',{context:target,viewport:{width,height},devicePixelRatio:1});}
-async function load(target=context){await command('browsingContext.navigate',{context:target,url:'http://127.0.0.1:8787',wait:'complete'});await wait(`!document.body.textContent.includes('Checking your sign-in…')&&!!document.querySelector('#page-title')`,target);if(await evaluate(`!!document.querySelector('[data-action="explore-demo"]')`,target))await click('[data-action="explore-demo"]',target);await evaluate(`document.fonts.ready.then(()=>true)`,target);}
+async function load(target=context){await command('browsingContext.navigate',{context:target,url:'http://127.0.0.1:8787',wait:'complete'});await wait(`!document.body.textContent.includes('Checking your sign-in…')&&!!document.querySelector('#page-title')`,target);if(await evaluate(`!!document.querySelector('[data-action="explore-demo"]')`,target))await click('[data-action="explore-demo"]',target);if(await evaluate(`!!document.querySelector('[data-setup="finish"]')`,target))await click('[data-setup="finish"]',target);await evaluate(`document.fonts.ready.then(()=>true)`,target);}
 async function profile(){const result=await command('browser.createUserContext');profiles.push(result.userContext);return (await command('browsingContext.create',{type:'tab',userContext:result.userContext})).context;}
 async function screenshot(name,target=context,section=''){await evaluate(`document.querySelector('#toast').style.transition='none';document.querySelector('#toast').classList.remove('show');window.scrollTo(0,0);${section?`document.querySelector(${JSON.stringify(section)}).scrollIntoView({block:'start'});`:''}`,target);const result=await command('browsingContext.captureScreenshot',{context:target,origin:'viewport',format:{type:'image/png'}});await writeFile('docs/screenshots/'+name+'.png',Buffer.from(result.data,'base64'));await evaluate(`window.scrollTo(0,0)`,target);}
 async function key(value,shift=false){await command('input.performActions',{context,actions:[{type:'key',id:'keyboard',actions:[...(shift?[{type:'keyDown',value:'\uE008'}]:[]),{type:'keyDown',value},{type:'keyUp',value},...(shift?[{type:'keyUp',value:'\uE008'}]:[])]}]});}
@@ -37,6 +37,7 @@ try {
   // Real keyboard focus containment and restoration, including a row removed by review.
   await click('[data-event="demo-1"]');
   assert.equal(await evaluate(`document.querySelector('#app').inert`),true);
+  assert.ok(await evaluate(`!!document.querySelector('.check-timestamp time[datetime]')`),'summary must include an exact check time');
   await key('\uE004',true);
   assert.equal(await evaluate(`document.activeElement.tagName`),'SUMMARY');
   await key('\uE004');
@@ -64,7 +65,8 @@ try {
   await page('lab');assert.equal(await evaluate(`document.querySelector('.nav [aria-current]').dataset.page`),'learn');
   await click('[data-sample="hinglish"]');await evaluate(`document.querySelector('#analysis-form').requestSubmit()`);
   await wait(`document.querySelector('#analysis-result h3')?.textContent.includes('Boundary')`);
-  assert.ok(await evaluate(`document.querySelector('#analysis-result').textContent.includes('Local ML')`));
+  assert.ok(await evaluate(`document.querySelector('#analysis-result').textContent.includes('signal strength')`));
+  assert.equal(await evaluate(`/academic|naive bayes|local ml|gemini/i.test(document.body.textContent)`),false);
   await screenshot('desktop-safety-lab');
   assert.equal(await evaluate(`window.kavachBack()`),true);assert.ok(await evaluate(`document.querySelector('h1').textContent.includes('Guides')`));
   await page('agreement');await click('[data-toggle="cloudAnalysis"]');
@@ -123,7 +125,7 @@ try {
   assert.equal(await evaluate(`document.querySelectorAll('.activity-item').length`,parent),1);
   await load();await wait(`document.querySelector('[data-pending-count]')?.textContent==='0'`);await page('activity');await click('[data-filter="reviewed"]');
   assert.equal(await evaluate(`document.querySelectorAll('.activity-item').length`),1);
-  await page('overview',parent);assert.ok(await evaluate(`document.querySelector('.setup-card').textContent.includes('2 of 3 confirmed')`,parent));
+  await page('overview',parent);assert.equal(await evaluate(`document.querySelectorAll('.setup-card').length`,parent),0);
   assert.ok(await evaluate(`document.querySelector('.wellbeing').textContent.includes('Check teen’s phone')`,parent));
   await page('agreement',parent);await click('[data-action="pause"]',parent);await wait(`document.querySelector('[data-action="pause"]').textContent.includes('Resume')`,parent);
   await page('overview',parent);assert.ok(await evaluate(`document.querySelector('.status-copy h2').textContent.includes('paused')`,parent));
@@ -142,8 +144,20 @@ try {
   await wait(`document.querySelector('[data-action="pause"]')?.textContent.includes('Resume')`,parent);
   await page('settings',parent);await click('[data-action="delete-family"]',parent);
   assert.equal(await evaluate(`document.querySelector('[data-confirm="family"]').textContent`,parent),'Delete family');
-  await click('[data-confirm="family"]',parent);await wait(`!!document.querySelector('[data-role="parent"]')`,parent);
+  await click('[data-confirm="family"]',parent);await wait(`!!document.querySelector('[data-setup="roles"]')`,parent);
   console.log('Live checks passed: isolated pairing, role restrictions, separate approvals, privacy, failed review/retry, persistent review in both sessions, paused/stale/expired states, reconnect recovery and deletion.');
+  // A new Android installation starts real teen setup without sample activity.
+  const phone=await profile();
+  const preload=await command('script.addPreloadScript',{contexts:[phone],functionDeclaration:`() => {window.KavachNative={status:()=>JSON.stringify({enabled:false,queued:0}),getConfig:()=>JSON.stringify({server:'https://service.example',managedService:true,token:'',role:'child'}),configure:()=>{},request:(id,path)=>setTimeout(()=>window.kavachResponse(id,path==='/api/health'?{ok:true}:{error:'Sign in required',_status:401}),0)};}`});
+  await viewport(320,740,phone);
+  await command('browsingContext.navigate',{context:phone,url:'http://127.0.0.1:8787',wait:'complete'});
+  await wait(`!!document.querySelector('[data-setup="roles"]')`,phone);await click('[data-setup="roles"]',phone);await click('[data-setup="teen"]',phone);await wait(`!!document.querySelector('[data-action="create-family"]')`,phone);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-role],#pair-form,#server-url,.demo-strip').length`,phone),0);
+  assert.equal(await evaluate(`/academic|naive bayes|local ml|gemini|example family/i.test(document.body.textContent)`,phone),false);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-event]').length`,phone),0,'new teen app must contain no example events');
+  assert.equal(await evaluate(`document.querySelectorAll('.mobile-nav').length`,phone),0);
+  await command('script.removePreloadScript',{script:preload.script});
+  console.log('Android bridge simulation passed: real teen setup, managed service hidden, no role switch or sample events.');
 } finally {
   for(const userContext of profiles)await command('browser.removeUserContext',{userContext}).catch(()=>{});
   await command('session.end').catch(()=>{});socket.close();
