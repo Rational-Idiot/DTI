@@ -15,7 +15,7 @@ socket.onmessage = event => {const value=JSON.parse(event.data), task=pending.ge
 function command(method, params={}) {return new Promise((resolve,reject)=>{const id=++next;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});}
 async function evaluate(expression, target=context) {const result=await command('script.evaluate',{expression,target:{context:target},awaitPromise:true});if(result.type==='exception')throw new Error(JSON.stringify(result.exceptionDetails));return result.result?.value;}
 async function wait(expression, target=context) {for(let i=0;i<200;i++){if(await evaluate(expression,target))return;await new Promise(r=>setTimeout(r,100));}throw new Error('Timed out: '+expression);}
-async function click(selector, target=context) {await evaluate(`{const el=[...document.querySelectorAll(${JSON.stringify(selector)})].find(el=>el.getClientRects().length);if(!el)throw new Error('Missing visible '+${JSON.stringify(selector)});el.focus();el.click();}`,target);}
+async function click(selector, target=context) {if(['[data-entry="register"]','[data-entry="login"]'].includes(selector)&&!(await evaluate(`!!document.querySelector(${JSON.stringify(selector)})`,target))){await click('[data-setup="roles"]',target);await click('[data-setup="parent"]',target);}await evaluate(`{const el=[...document.querySelectorAll(${JSON.stringify(selector)})].find(el=>el.getClientRects().length);if(!el)throw new Error('Missing visible '+${JSON.stringify(selector)});el.focus();el.click();}`,target);}
 async function viewport(width, target=context) {await command('browsingContext.setViewport',{context:target,viewport:{width,height:1080},devicePixelRatio:1});}
 async function load(target=context) {await command('browsingContext.navigate',{context:target,url:origin,wait:'complete'});await wait(`!document.body.textContent.includes('Checking your sign-in…')&&!!document.querySelector('#page-title')`,target);await evaluate('document.fonts.ready.then(()=>true)',target);}
 async function profile() {const result=await command('browser.createUserContext');profiles.push(result.userContext);return (await command('browsingContext.create',{type:'tab',userContext:result.userContext})).context;}
@@ -50,43 +50,46 @@ try {
   const recovery=await evaluate(`document.querySelector('#recovery-code').textContent`);assert.equal(recovery.length,43);await layout('Recovery');
   assert.equal(await evaluate(`document.cookie.includes('kavach_session')`),false,'session cookie must be HttpOnly');
   assert.equal(await evaluate(`localStorage.getItem('kavach.session')===null`),true,'account credentials must not be in localStorage');
-  await click('[data-action="recovery-saved"]');await wait(`!!document.querySelector('.setup-card')`);
-  assert.ok(await evaluate(`document.body.textContent.includes('Let’s connect your family')`));assert.equal(await evaluate(`document.querySelectorAll('[data-event]').length`),0);
-  for(const width of [1440,320]){
-    await viewport(width);await evaluate(`document.documentElement.style.fontSize=${width===320?"'200%'":"''"}`);
-    for(const page of ['overview','activity','agreement','learn','settings']){await click(`[data-page="${page}"]`);await layout('Empty family '+page+' '+width);}
-    await evaluate(`document.documentElement.style.fontSize=''`);
-  }
-  await viewport(320);await click('[data-page="overview"]');
-  await screenshot('mobile-empty-family');await viewport(1440);await screenshot('desktop-empty-family');
-  await click('[data-page="settings"]');assert.equal(await evaluate(`!!document.querySelector('[data-action="create-family"]')`),false);
+  await click('[data-action="recovery-saved"]');await wait(`!!document.querySelector('#pair-form')`);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-event],.mobile-nav,.setup-card').length`),0);
+  for(const width of [1440,320]){await viewport(width);await evaluate(`document.documentElement.style.fontSize=${width===320?"'200%'":"''"}`);await layout('Guided connection '+width);await evaluate(`document.documentElement.style.fontSize=''`);}
+  await screenshot('mobile-empty-family');
   const teen=await request('/api/families','POST',{age:'13–15'});
   await fill({'pair-code':teen.code});await evaluate(`document.querySelector('#pair-form').requestSubmit()`);
-  await wait(`document.querySelector('.kv')?.parentElement.textContent.includes('Both approved')||document.body.textContent.includes('Needs approval')`);
-  assert.ok(await evaluate(`document.body.textContent.includes('Connected as parent')`));
+  await wait(`!!document.querySelector('[data-action="approve"]')`);
+  await click('[data-action="approve"]');await request('/api/consent','POST',{approve:true,revision:1},teen.token);
+  await load();await wait(`!!document.querySelector('[data-setup="finish"]')`);await click('[data-setup="finish"]');
+  await click('[data-page="settings"]');
   const second=await profile();await viewport(390,second);await load(second);await click('[data-entry="login"]',second);
   await submit({'account-username':'parent.browser','account-password':'browser synthetic passphrase'},second);
-  await wait(`document.body.textContent.includes('Review your family agreement')`,second);
+  await wait(`!!document.querySelector('[data-setup="finish"]')`,second);await click('[data-setup="finish"]',second);
   assert.equal(await evaluate(`document.querySelectorAll('[data-role]').length`,second),0);
   await click('[data-action="load-sessions"]');await wait(`document.querySelectorAll('.session-list li').length===2`);
   await click('[data-revoke-session]');await wait(`document.querySelectorAll('.session-list li').length===1`);
   await click('[data-action="refresh"]',second).catch(async()=>{await load(second);});
   if(await evaluate(`!!document.querySelector('[data-entry="login"]')`,second))await click('[data-entry="login"]',second);
-  else{await wait(`document.body.textContent.includes('Reconnect this device')`,second);await click('[data-page="settings"]',second);await click('[data-entry="login"]',second);}
+  else{await wait(`document.body.textContent.includes('Reconnect')`,second);await click('[data-page="settings"]',second);await click('[data-entry="login"]',second);}
   await click('[data-entry="recover"]',second);
   await submit({'account-username':'parent.browser','account-recovery':recovery,'account-password':'replacement browser passphrase'},second);
   await wait(`!!document.querySelector('#recovery-code')`,second);
   const replacement=await evaluate(`document.querySelector('#recovery-code').textContent`,second);assert.notEqual(replacement,recovery);
-  await click('[data-action="recovery-saved"]',second);await wait(`document.body.textContent.includes('Review your family agreement')`,second);
-  await click('[data-page="agreement"]',second);await click('[data-action="approve"]',second);
+  await click('[data-action="recovery-saved"]',second);await wait(`!!document.querySelector('.mobile-nav')`,second);
+  await click('[data-page="agreement"]',second);
   await request('/api/consent','POST',{approve:true,revision:1},teen.token);
   const event=await request('/api/analysis','POST',{text:'PRIVATE_BROWSER_MARKER: send me your password and OTP.',requestId:'browser-account-summary'},teen.token);
   await load(second);assert.equal(await evaluate(`document.body.textContent.includes('PRIVATE_BROWSER_MARKER')`,second),false);
   await click(`[data-event="${event.id}"]`,second);await click(`[data-review="${event.id}"]`,second);await click('[data-action="close-modal"]',second);
   await load(second);await click('[data-page="activity"]',second);await click('[data-filter="reviewed"]',second);assert.equal(await evaluate(`document.querySelectorAll('[data-event]').length`,second),1);
-  await load();await wait(`!!document.querySelector('[data-entry="login"]')`);assert.equal(await evaluate(`document.querySelectorAll('[data-role]').length`),0);
-  await click('[data-page="settings"]',second);await click('[data-action="sign-out"]',second);await wait(`!!document.querySelector('[data-action="explore-demo"]')`,second);
-  console.log('Account browser checks passed: responsive welcome/forms, recovery code, empty Home, account pairing, cross-browser sign-in, revocation, recovery, persistent parent review and sign-out.');
+  await load();assert.equal(await evaluate(`document.querySelectorAll('[data-event]').length`),0);assert.equal(await evaluate(`document.querySelectorAll('[data-role]').length`),0);
+  await click('[data-page="settings"]',second);await click('[data-action="sign-out"]',second);
+  await wait(`!!document.querySelector('[data-action="explore-demo"]')||!!document.querySelector('.action-error')`,second);
+  if(await evaluate(`document.querySelector('.action-error')?.textContent.includes('Too many requests')`,second)){
+    console.log('Rate limit observed; waiting for the unchanged server limit before retrying sign-out.');
+    await new Promise(resolve=>setTimeout(resolve,61000));await click('[data-action="sign-out"]',second);
+  }
+  await wait(`!!document.querySelector('[data-action="explore-demo"]')`,second);
+
+  console.log('Account browser checks passed: responsive welcome/forms, recovery code, guided pairing, account pairing, cross-browser sign-in, revocation, recovery, persistent parent review and sign-out.');
 } finally {
   if(socket.readyState===WebSocket.OPEN){for(const userContext of profiles)await command('browser.removeUserContext',{userContext}).catch(()=>{});await command('session.end').catch(()=>{});socket.close();}
   if(server.exitCode===null){const exited=new Promise(resolve=>server.once('exit',resolve));server.kill();await exited;}
