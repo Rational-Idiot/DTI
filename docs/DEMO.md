@@ -56,3 +56,46 @@ Requires a server-side Gemini key, shared cloud/image permission and the teen ro
 **Does the parent receive everything?** Every supported concern, including uncertain ones, is represented as a generic summary. The parent does not receive source messages or images; a category can still reveal sensitive context.
 
 **Why does it flag a safe sentence?** Isolated word patterns and the small dataset are insufficient for robust context. Known errors are reported instead of removed from the evaluation.
+
+## HTTPS onstage setup (8 December 2026)
+
+The phone can use Wi-Fi or mobile data with a free Cloudflare Quick Tunnel.
+Keep these processes running on the computer throughout the presentation.
+The tunnel address is temporary and changes when the tunnel restarts.
+
+1. Run `cloudflared tunnel --url http://127.0.0.1:8788 --no-autoupdate`.
+2. Copy its HTTPS origin into `KAVACH_SERVICE_ORIGIN` in the terminal used below.
+3. Start the isolated backend:
+
+   ```bash
+   PORT=8788 DATA_DIR=artifacts/stage/data PUBLIC_ORIGIN="$KAVACH_SERVICE_ORIGIN" NODE_ENV=production COOKIE_SECURE=true npm start
+   ```
+
+4. Build in a second terminal with the same `KAVACH_SERVICE_ORIGIN` exported:
+
+   ```bash
+   npm run android:build
+   adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+5. Open the HTTPS address in the parent's browser, create an account and save
+   the recovery code. On the phone, create the teen session; enter its code in
+   the parent's browser. Each person approves from their own session. Enable
+   Android permissions on the phone only when demonstrating supported capture.
+
+Configured builds hide the service address editor. New Android sessions start
+with family setup and no example summaries. The parent browser retains an
+explicitly labelled example-family option. This stage APK is debug signed;
+these commands do not produce a store release. Use synthetic examples during
+capture and analysis checks.
+
+## Scrolling reminder
+
+In Agreement, enable Scrolling break reminders and approve the revised agreement
+on both devices. Keep notifications and screen access enabled on the teen phone.
+Use a synthetic long feed in a supported app and scroll for at least 10 minutes
+with at least 60 observable motion events, without a one-minute break or app
+switch. A possible prolonged-scrolling summary should appear in parent Activity
+and a break suggestion on the teen phone. It does not trigger from merely
+leaving a page open or typing the word doomscrolling. Some apps do not expose
+usable scrolling events. This physical ten-minute flow has not been verified.
