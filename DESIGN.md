@@ -1,5 +1,11 @@
 # Kavach parent interface design
 
+Next entry-flow specification: the [guided onboarding plan](docs/USER_FLOWS.md#guided-onboarding-plan--8-december-2026),
+requested on 8 December 2026, puts introduction, role selection and guided setup
+before the main shell. It supersedes this baseline's initial empty-Home/setup
+checklist composition for new users. The current shared client implements that walkthrough; browser evidence and
+remaining Android device checks are recorded in docs/VERIFICATION.md.
+
 Status: implemented in the browser for review, 26 November 2026. Android's bundled web assets match the browser sources and the debug APK compiles. Native window appearance and physical-device behavior remain unverified.
 
 Android direction: future native screens will use **Kotlin with Jetpack Compose** under decision D-13. This is a documentation decision; Kotlin implementation is deferred. The current shared-asset/WebView build is the prototype reference. Browser and future native Android screens must use the same visual specification through separate implementations.
@@ -14,7 +20,7 @@ Keep the Kavach name and shield mark. Use a practical application shell with gen
 
 The design supports the teen experience, synthetic demo and parent accounts. Account entry and empty-family states reuse the same tokens, type and illustrations. The design introduces no new monitoring capabilities, remote device telemetry or profile photos.
 
-Account entry uses a mint illustrated panel beside a focused form on desktop; on mobile the brand precedes the form in one column. Keep account creation, sign-in and recovery before the five-destination shell. New accounts show a connection action and setup checklist without example counts. Show a recovery code once, require an explicit saved-code action, and keep passwords and codes out of persistent browser storage. Account/session controls live in Settings. Android's teen session flow retains the shared shell; parent account sign-in is currently browser-only.
+Account entry uses a mint illustrated panel beside a focused form on desktop; on mobile the brand precedes the form in one column. Keep account creation, sign-in and recovery before the five-destination shell. New accounts show a connection action and setup checklist without example counts. Show a recovery code once, require an explicit saved-code action, and keep passwords and codes out of persistent browser storage. Account/session controls live in Settings. Android's teen session flow retains the shared shell; parent account sign-in is also supported in the existing Android bridge; device acceptance remains pending.
 
 ## Parent tasks
 
@@ -47,7 +53,7 @@ On desktop, use a 240px left sidebar with icon-and-label navigation. Show the Ac
 
 Below 768px, use a bottom navigation bar with all five labels visible. Each item has an icon, a label and an active indicator. At larger text sizes allow the bar to grow; do not shrink or truncate its labels. Include bottom safe-area padding and leave enough content space for the bar's rendered height.
 
-The top bar contains the Kavach mark on mobile and the current section on desktop, plus the demo/connected label. Show a clearly labelled Parent/Teen preview switch only in demo mode. Live sessions show their authenticated role as text. Omit the duplicate notification bell that currently opens the same Activity list.
+The top bar contains the Kavach mark on mobile and the current section on desktop. Connected sessions have no family-space or role-space badges in the top bar. Show a clearly labelled Parent/Teen preview switch only in demo mode. Live roles remain available in the sidebar and contextual setup/settings content. Omit the duplicate notification bell that currently opens the same Activity list.
 
 Navigation moves focus to the main heading. Summary dialogs return focus to the originating row; if that row disappears after filtering, return to the list heading. Android Back closes an open dialog first, returns from the example check to Guides, then returns from a primary destination to Home. Browser history support, if added, must follow the same route hierarchy without intercepting normal browser exit.
 
@@ -348,3 +354,30 @@ These source assets illustrate the observed techniques. They are research refere
 Transfer hierarchy, colour relationships and human tone. The reference sites also contain promotional claims, review counts, location tools and monitoring features that are outside Kavach's current product scope. They do not justify adding new capabilities or making stronger safety claims.
 
 The treatment covers Home, connected setup steps, all three Guides and conversation panels. Browser checks verify the locally loaded fonts, responsive screens, target sizes, enlarged text, modal keyboard behaviour, review persistence and live paired flows. Captures are in `docs/screenshots/`; observed results are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). Shared assets are synced to Android, with explicit font paths in the native allowlist. Native chrome and device verification remain separate from browser review.
+
+### Exact summary times — 8 December 2026
+
+Activity rows display the full check date, time and viewer timezone. Summary
+detail repeats it under Checked at using a semantic `time` element. Missing or
+invalid values display Time unavailable. About this check explains that the
+recorded time is summary creation and that offline uploads can arrive later
+than screen activity. Preserve wrapping at 320px and enlarged text.
+
+### Android system bars and camera cutouts — 8 December 2026
+
+The existing Android client reserves native system-bar and display-cutout
+insets around its content. Paint the top reserved area solid black and use
+light status icons. Content starts below that area; do not cover it with the
+web header or dialogs. Reserve the navigation-bar area too and keep dark
+navigation icons on the light bottom background. Keyboard bottom insets are
+handled by the native container rather than a fixed CSS status-bar height.
+This maintains the current Java client; the Compose direction is unchanged.
+
+### Scrolling break reminders — 8 December 2026
+
+Agreement and guided approval include a separate Scrolling break reminders
+switch. Explain the ten-minute sustained-scrolling threshold, teen-phone
+scope and generic parent sharing beside it. Changing it resets both approvals.
+Activity adds Long scrolling session as a category; the summary is Possible
+prolonged scrolling, with low confidence/Needs context and a supportive break
+suggestion. Do not display an addiction score or app history.
