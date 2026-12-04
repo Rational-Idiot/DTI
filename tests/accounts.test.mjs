@@ -134,7 +134,7 @@ test('migrations preserve prototype families and summaries, are repeatable, and 
     assert.equal(db.prepare('SELECT * FROM families').get().child_hash,'old-hash');
     assert.equal(db.prepare('SELECT * FROM families').get().parent_account_id,null);
     assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,1);
-    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,2);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,5);
     db.exec('INSERT INTO schema_migrations VALUES (999,0)');
     assert.throws(()=>migrate(db),/newer than this application/);
   } finally {db.close();}

@@ -8,7 +8,8 @@
     "dev": "node --watch server/index.mjs",
     "test": "node --test tests/*.test.mjs",
     "evaluate": "node ml/evaluate.mjs",
-    "check": "node --check server/index.mjs && node --check server/accounts.mjs && node --check server/migrations.mjs && node --check server/analyzer.mjs && node --check web/app.js",
+    "evaluate:cloud": "node ml/evaluate-cloud.mjs",
+    "check": "node --check server/index.mjs && node --check server/accounts.mjs && node --check server/platform.mjs && node --check server/operator.mjs && node --check server/push.mjs && node --check server/guardian.mjs && node --check server/migrations.mjs && node --check server/analyzer.mjs && node --check web/app.js && node --check ml/evaluate.mjs && node --check ml/evaluate-cloud.mjs",
     "android:build": "bash scripts/build-android.sh",
     "android:sync": "node scripts/sync-android.mjs"
   },
