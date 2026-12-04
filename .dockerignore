@@ -1,0 +1,10 @@
+.git
+.env
+data
+android
+android-compose
+docs
+ml
+tests
+*.apk
+

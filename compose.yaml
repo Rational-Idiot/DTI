@@ -1,0 +1,29 @@
+services:
+  kavach:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      DATA_DIR: "/data"
+      NODE_ENV: "production"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://127.0.0.1:8787}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:8787,http://127.0.0.1:8787,https://appassets.androidplatform.net}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
+      KAVACH_OPERATOR_TOKEN: "${KAVACH_OPERATOR_TOKEN:-}"
+      PUSH_WEBHOOK_URL: "${PUSH_WEBHOOK_URL:-}"
+      PUSH_WEBHOOK_SECRET: "${PUSH_WEBHOOK_SECRET:-}"
+      FCM_PROJECT_ID: "${FCM_PROJECT_ID:-}"
+      FCM_ACCESS_TOKEN: "${FCM_ACCESS_TOKEN:-}"
+      GUARDIAN_VERIFY_URL: "${GUARDIAN_VERIFY_URL:-}"
+      GUARDIAN_VERIFY_SECRET: "${GUARDIAN_VERIFY_SECRET:-}"
+    volumes:
+      - kavach_data:/data
+    restart: unless-stopped
+
+volumes:
+  kavach_data:
+

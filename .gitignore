@@ -10,6 +10,8 @@ data/
 .gradle/
 local.properties
 android/**/build/
+android-compose/**/build/
+android-compose/.gradle/
 artifacts/
 __pycache__/
 .codex/

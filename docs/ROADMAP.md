@@ -24,10 +24,13 @@ Android direction update (D-13): future Android implementation uses Kotlin with 
 
 | Phase | Recorded progress | Remaining gate |
 | --- | --- | --- |
-| M0 | Shared design and synthetic scope retained; local identity and teen-first connection defaults recorded | Refine production/product choices when clearer instructions arrive |
-| M1 | Shared UI synced; debug APK builds with Gradle 8.14.8, JDK 21, API 35; browser regression suite passes | User's phone is not connected; installation, permissions, capture and queue observations remain pending |
-| M2 | Parent registration, sign-in/out, recovery, expiring/revocable sessions, empty Home and account-backed teen-code pairing | Invitation renewal/cancellation, explicit relationship confirmation, native account/replacement flows and full phase acceptance |
-| M3–M6 | Existing prototype agreement/summary behavior retained | Implement the listed platform slices in order; no hosted or push rollout started |
+| M0 | Shared design and synthetic scope retained; local identity, invitation, device-replacement and deletion defaults recorded | Refine production/hosted choices when infrastructure scope is decided |
+| M1 | Shared UI synced; prior Java/WebView APK build recorded; responsive desktop/mobile browser flows verified in headless Chrome; native Kotlin/Compose project scaffolded in `android-compose/` | Compile `android-compose/` with Android SDK + Gradle 8 and run physical-device checks (`docs/DEMO.md`); Firefox BiDi scripts await Firefox snap install |
+| M2 | Parent accounts, recovery, sessions, parent-first & teen-first invitations, multi-parent & multi-teen memberships (`P-16`), renewal/cancellation, atomic code exchange and device binding | Compile/verify `android-compose/` on device |
+| M3 | Immutable agreement revisions, separate approvals, versioned participation pause, device revocation/replacement, factual timestamped device status and capture leases | Physical Android device lease/permission checks remain pending |
+| M4 | Metadata-only idempotency leases, generation invalidation, cursor-paginated summaries, combined filters, versioned review conflict handling (`409`), per-language local eval (`ml/evaluate.mjs`) and cloud multimodal dry-run harness (`ml/evaluate-cloud.mjs`) | Live cloud provider evaluation with real `GEMINI_API_KEY` |
+| M5 | Authorized expiring exports, summary/family/account deletion, redacted family audit log, local forward SQLite migrations (v1–v5), separate operator diagnostics API (`server/operator.mjs`), SQLite backup/restore CLI (`scripts/backup-db.mjs`), and Docker/Caddy packaging (`Dockerfile`, `compose.yaml`, `deploy/Caddyfile.example`) | Live hosted domain/TLS deployment (`D-06`, `D-11`) |
+| M6 | Opt-in generic notification outbox + signed webhook/`fcm_v1` push adapters (`server/push.mjs`), guardian verification adapter (`server/guardian.mjs`), and adult usability protocol (`docs/USABILITY_PROTOCOL.md`) | Live FCM/guardian provider credentials and real human/DPDP/ethics sign-off (`D-08`, `docs/PRIVACY.md`) |
 
 ## Suggested implementation slices
 
