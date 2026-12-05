@@ -1,6 +1,5 @@
 import {randomBytes, createHash, createHmac, scrypt, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
-import {createGuardianService} from './guardian.mjs';
 
 const derive = promisify(scrypt);
 const options = {N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024};
@@ -71,20 +70,13 @@ export function createAccounts(db, {body, send, rate}) {
     cookie(req, res, raw);
     return session({...req, headers: {...req.headers, cookie: `kavach_session=${raw}`}});
   }
-  const guardian = createGuardianService(db);
   function me(current) {
-    const rows = db.prepare(`SELECT DISTINCT f.id, f.age FROM memberships m JOIN families f ON f.id=m.family_id WHERE m.account_id=? AND m.role='parent' AND m.status='active'
-      UNION SELECT id, age FROM families WHERE parent_account_id=?`).all(current.account_id, current.account_id);
     return {account: {id: current.account_id, username: current.username},
-      familyId: rows[0]?.id || null,
-      memberships: rows.map(r => ({familyId: r.id, role: 'parent', age: r.age})),
-      guardianStatus: guardian.getStatus(current.account_id),
+      familyId: db.prepare('SELECT id FROM families WHERE parent_account_id=?').get(current.account_id)?.id || null,
       csrfToken: current.csrf, expires: current.expires};
   }
-  const identityPaths = new Set(['/api/v1/accounts', '/api/v1/accounts/current', '/api/v1/accounts/current/verify-guardian', '/api/v1/sessions', '/api/v1/recovery', '/api/v1/me']);
   async function handle(req, res, pathname) {
     if (!pathname.startsWith('/api/v1/')) return false;
-    if (!identityPaths.has(pathname) && !/^\/api\/v1\/sessions\/[\w-]+$/.test(pathname)) return false;
     if (['/api/v1/accounts', '/api/v1/sessions', '/api/v1/recovery'].includes(pathname) && req.method === 'POST') {
       originCheck(req);
       if (!(req.headers['content-type'] || '').startsWith('application/json')) fail(415, 'Send a JSON request.');
@@ -132,38 +124,6 @@ export function createAccounts(db, {body, send, rate}) {
       if (!deleted.changes) fail(404, 'This sign-in is no longer available.');
       if (id === current.id) cookie(req, res, '', 0);
       send(res, 200, {ok: true});
-    } else if (pathname === '/api/v1/accounts/current' && req.method === 'DELETE') {
-      if (!(req.headers['content-type'] || '').startsWith('application/json')) fail(415, 'Send a JSON request.');
-      const b = await body(req);
-      if (typeof b.password !== 'string' || !b.password) fail(400, 'Enter your password to delete this account.');
-      const account = db.prepare('SELECT * FROM accounts WHERE id=?').get(current.account_id);
-      if (!account || !(await verifyPassword(b.password, account.password_hash))) fail(401, 'The password is incorrect.');
-      const now = Date.now();
-      db.exec('BEGIN IMMEDIATE');
-      try {
-        const mRows = db.prepare("SELECT family_id FROM memberships WHERE account_id=? AND role='parent' AND status='active' UNION SELECT id AS family_id FROM families WHERE parent_account_id=?").all(current.account_id, current.account_id);
-        for (const r of mRows) {
-          const otherParent = db.prepare("SELECT account_id FROM memberships WHERE family_id=? AND role='parent' AND status='active' AND account_id IS NOT NULL AND account_id!=? LIMIT 1").get(r.family_id, current.account_id);
-          if (otherParent) {
-            db.prepare('UPDATE families SET parent_account_id=? WHERE id=? AND parent_account_id=?').run(otherParent.account_id, r.family_id, current.account_id);
-          } else {
-            db.prepare('DELETE FROM events WHERE family=?').run(r.family_id);
-            db.prepare('DELETE FROM families WHERE id=?').run(r.family_id);
-          }
-        }
-        const primaryFid = mRows[0]?.family_id || null;
-        db.prepare('INSERT INTO lifecycle_requests VALUES (?,?,?,?,?,?,?,?,?,?)').run(secret().slice(0, 22), primaryFid, current.account_id, 'parent', 'delete_account', 'completed', null, now, null, null);
-        db.prepare('INSERT INTO audit_events VALUES (?,?,?,?,?,?,?)').run(secret().slice(0, 22), primaryFid, current.account_id, 'parent', 'ACCOUNT_DELETED', primaryFid ? 'with_family' : 'no_family', now);
-        db.prepare('DELETE FROM accounts WHERE id=?').run(current.account_id);
-        db.exec('COMMIT');
-      } catch (error) {db.exec('ROLLBACK'); throw error;}
-      cookie(req, res, '', 0);
-      send(res, 200, {ok: true});
-    } else if (pathname === '/api/v1/accounts/current/verify-guardian' && req.method === 'POST') {
-      if (!(req.headers['content-type'] || '').startsWith('application/json')) fail(415, 'Send a JSON request.');
-      const b = await body(req);
-      const result = await guardian.verify(current, b);
-      send(res, 200, result);
     } else send(res, 404, {error: 'Endpoint not found.'});
     return true;
   }

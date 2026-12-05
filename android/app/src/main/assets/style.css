@@ -356,17 +356,6 @@ input::file-selector-button { min-height: 44px; border: 1px solid var(--color-co
 .quiz-option { width: 100%; min-height: 48px; text-align: left; padding: 16px; margin: 8px 0; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: var(--color-surface); }
 .quiz-option.correct { border-color: var(--color-success); background: var(--color-success-soft); color: var(--color-success); }
 .quiz-option.incorrect { border-color: var(--color-danger); background: var(--color-danger-soft); color: var(--color-danger); }
-.insights-card { margin-bottom: 24px; }
-.insight-bars { display: grid; gap: 12px; margin-top: 12px; }
-.insight-row { display: grid; gap: 6px; }
-.insight-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .875rem; }
-.insight-bar-track { height: 8px; border-radius: 999px; background: var(--color-neutral-soft); overflow: hidden; }
-.insight-bar-fill { height: 100%; border-radius: 999px; background: var(--color-accent); }
-.helpline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
-.helpline-item { padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-canvas); }
-.helpline-item strong { display: block; font-size: 1rem; color: var(--color-text); }
-.helpline-number { display: inline-block; margin: 6px 0; font-family: var(--font-heading); font-size: 1.125rem; font-weight: 700; color: var(--color-accent); }
-.helpline-item small { display: block; }
 .inline-error { padding: 16px; margin-top: 16px; border-radius: var(--radius-control); color: var(--color-danger); background: var(--color-danger-soft); font-size: .875rem; }
 .mobile-brand, .mobile-nav { display: none; }
 @media (max-width: 1199px) {
