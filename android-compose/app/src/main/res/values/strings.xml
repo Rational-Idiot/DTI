@@ -1,4 +1,0 @@
-<resources>
-    <string name="service_description">Academic safety pilot. Reads supported visible screen text after both people agree. If agreed, text and optional screen images go to a cloud AI provider. Parents receive generic summaries only. Password fields and protected screens are excluded. Monitoring is visible and can be disabled here. Use synthetic content.</string>
-</resources>
-

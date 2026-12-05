@@ -1,13 +1,18 @@
 # Architecture and API
 
-This document describes the implemented local app and the approved Android direction. Parent accounts, families, invitations, devices, agreements, paginated summaries, lifecycle requests, audit events and the generic notification outbox use `/api/v1` as recorded in [Implementation](IMPLEMENTATION.md). Existing `/api/*` routes remain active for the Java/WebView Android prototype. Target operational/hosting modules in [Platform architecture](PLATFORM_ARCHITECTURE.md) remain proposals until a hosting provider is selected.
+This document describes the implemented local app and the approved Android direction. Parent accounts and sessions now use `/api/v1`; their concrete contract and storage are recorded in [Implementation](IMPLEMENTATION.md). The remaining target family/device routes in [Platform architecture](PLATFORM_ARCHITECTURE.md) and [Data and API contracts](DATA_API.md) are proposals.
 
 ## Approved Android direction: Kotlin and Jetpack Compose
 
-**Native Android screens use Kotlin with Jetpack Compose in `android-compose/`.** The user authorized native Kotlin/Compose implementation on 4 December 2026 under decision D-13. The existing Java/WebView prototype in `android/` is preserved untouched for recorded prototype build compatibility.
+**Future Android implementation must use Kotlin with Jetpack Compose for native application screens.** The user explicitly selected this direction on 26 November 2026. It supersedes the prototype's WebView UI architecture for subsequent Android product work; see decision D-13 in [Decisions](DECISIONS.md).
 
-- `android-compose/` implements the five primary destinations (`Home`, `Activity`, `Agreement`, `Guides`, `Settings`), `SafetyLab`, `DESIGN.md` tokens, Keystore AES-GCM encrypted queue (`KavachSecureStore.kt`), `KavachApiClient.kt` for `/api/v1/*`, and `KavachSafetyService.kt` (`AccessibilityService` with password-node/package exclusion and screenshot gating).
-- Note: `android-compose/` has not been compiled or executed on a device yet because JDK, Gradle 8, and Android SDK API 35 are absent on this host. Keep browser HTML/CSS/JavaScript and Compose implementations aligned via `DESIGN.md` and `/api/v1/*`.
+This decision is documentation only for now. Do not add Kotlin source files, Compose dependencies or Kotlin/Compose Gradle configuration until a later user instruction authorises Android implementation. The existing Java/WebView app remains the runnable prototype; no Compose migration has been implemented or verified.
+
+- Implement Android screens, navigation, accessibility, lifecycle state and permission onboarding natively in Kotlin/Compose. The product UI must not use a WebView to render the browser app.
+- Preserve the design language in [DESIGN.md](../DESIGN.md): typography, colours, spacing, illustrations, labels, five primary destinations and interaction states. Browser and Android implement that specification separately.
+- Keep the browser's HTML/CSS/JavaScript client and Node backend. Both clients use the same service contracts and retain server-enforced roles, family isolation and agreement rules.
+- Keep capture, notifications, secure storage and the encrypted queue within native Android boundaries. Existing Java implementations are the compatibility baseline; any reuse or gradual Kotlin migration must preserve participation checks and queue behaviour.
+- During future implementation, select compatible Kotlin/Compose/build-tool versions together and verify native screens and services on a device. The existing WebView APK build and browser checks are evidence for the prototype only.
 
 ## Current prototype implementation
 

@@ -34,34 +34,17 @@ A teen creates an existing 8-digit, single-use, 10-minute pairing code. A signed
 | Method | Implemented route | Result |
 | --- | --- | --- |
 | POST | `/api/v1/accounts` | `{username,password}` creates a parent account/session; returns account, family ID, CSRF token, expiry and one-time recovery code |
-| DELETE | `/api/v1/accounts/current` | `{password}` verifies current password and deletes the parent account, sessions and any linked family data |
 | POST | `/api/v1/sessions` | `{username,password}` creates another parent browser session |
 | POST | `/api/v1/recovery` | `{username,password,recoveryCode}` resets password, revokes old sessions and returns a replacement code/session |
-| GET | `/api/v1/me` | Current account, optional `familyId`, `memberships`, CSRF token and expiry |
+| GET | `/api/v1/me` | Current account, optional `familyId`, CSRF token and expiry |
 | GET | `/api/v1/sessions` | Own session IDs, start/expiry times and current-session flag |
 | DELETE | `/api/v1/sessions/:id` | Revokes an owned session; `current` signs out the current browser |
-| POST | `/api/pair` | Existing code exchange binds a signed-in parent account or issues a legacy parent token |
+| POST | `/api/pair` | Existing code exchange now also binds a signed-in parent account; cookie flow returns no bearer credential |
 
-## M2–M6, P-14 & P-16: local platform API, operator diagnostics and browser implementation (4 December 2026)
+Other `/api/v1` family/device/agreement/summary routes in [Data/API](DATA_API.md) remain proposals. Existing `/api` family routes continue to serve both legacy bearer sessions and account-authenticated parents. This is a migration boundary, not completion of the target API.
 
-Migration v3, v4 and v5 add `invitations`, `devices`, `device_statuses`, `agreement_revisions`, `approvals`, `check_attempts`, `lifecycle_requests`, `audit_events`, `notification_subscriptions` (with `push_token`), `notification_outbox`, `memberships`, `teen_states` and `guardian_verifications`, plus `state_version` / `data_generation` on `families` and `review_version` on `events`. Existing prototype families and summaries are preserved.
+## Remaining phases
 
-Implemented `/api/v1` platform routes in `server/platform.mjs`, `server/operator.mjs`, `server/push.mjs`, `server/guardian.mjs`, `android-compose/` and the browser UI (`web/app.js`, synced to `android/app/src/main/assets/`):
-
-- **M2 invitations & pairing:** `POST /api/v1/families` (parent-first family creation), `GET`/`POST /api/v1/families/:id/invitations` (issue/renew single-use 8-digit join, `device_replacement`, `add_teen` or second-`parent` invitations), `DELETE /api/v1/families/:id/invitations/:inviteId` (cancel), `POST /api/v1/invitations/exchange` (atomic single-use code exchange), and `DELETE /api/v1/families/:id/memberships/:memberId` (P-16 member removal).
-- **M3 devices, factual status & versioned agreement:** `GET /api/v1/families/:id/state`, `DELETE /api/v1/families/:id/devices/:deviceId` (revokes device token immediately and resets `child_ok`), `PUT /api/v1/devices/:id/status` (monotonic `statusVersion`, separate `observedAt` and `receivedAt`, 5-minute staleness flag), `POST /api/v1/devices/:id/capture-lease` (15-minute lease gated on active agreement), `GET /api/v1/teens/:id/agreement`, `POST /api/v1/teens/:id/agreement/revisions`, `PUT /api/v1/teens/:id/agreement/approval`, `PUT /api/v1/teens/:id/participation` (expected revision/state-version conflict checks returning `409`; independent per teen in `teen_states`).
-- **M4 summary pipeline, pagination & review conflicts:** `POST /api/v1/teens/:id/checks` (and `/api/analysis`) using metadata-only `check_attempts` idempotency claims, post-inference revision/`data_generation`/device-revocation rechecks, `GET /api/v1/teens/:id/summaries` (combined status/category filters, cursor pagination, scoped totals), `GET /api/v1/teens/:id/summaries/:summaryId`, `PUT /api/v1/teens/:id/summaries/:summaryId/review` (`expectedVersion` check returning `409` with `current` state on concurrent edits).
-- **M5 lifecycle, operator diagnostics, hosting & backup/restore (P-11, P-14):** `POST /api/v1/teens/:id/exports`, `GET /api/v1/lifecycle-requests/:id`, `GET /api/v1/lifecycle-requests/:id/download` (rechecks current authorization and 15-minute expiry), `POST /api/v1/teens/:id/summary-deletions` (increments `data_generation`), `POST /api/v1/families/:id/deletions`, `GET /api/v1/families/:id/audit` (redacted fixed lifecycle/consent action codes). `server/operator.mjs` adds separate bearer-authenticated operator endpoints (`KAVACH_OPERATOR_TOKEN`): `GET /api/v1/operator/health`, `GET /api/v1/operator/families/:id` (redacted support metadata only, writes `OPERATOR_METADATA_LOOKUP` audit entry) and `GET /api/v1/operator/audit`. `scripts/backup-db.mjs` provides `VACUUM INTO` backup, `PRAGMA integrity_check` verification and staged restore. `Dockerfile`, `compose.yaml` and `deploy/Caddyfile.example` provide container and reverse-proxy deployment configuration.
-- **M6 generic push adapters, live SSE & evaluations (P-15, P-17, P-18):** `PUT /api/v1/me/notifications`, `PUT /api/v1/devices/:id/notification-subscription`, `GET /api/v1/me/notifications`, `POST /api/v1/me/notifications/:id/read` with `server/push.mjs` adapters (`in_app`, HMAC-signed `webhook`, `fcm_v1`) and bounded retries; `GET /api/v1/families/:id/stream` (authenticated Server-Sent Events stream with 15s polling fallback, emitting generic update signals without disturbing form focus); `GET /api/v1/teens/:id/insights` (7-day category counts card on Activity without a safety score); and official Indian public helpline resources (`1098`, `1930`, `14416`, `112`) in Guides. `ml/evaluate.mjs` adds per-language (`english`, `hinglish`, `devanagari`) breakdown and `ml/evaluate-cloud.mjs` provides a dry-run/live cloud text+image evaluation harness.
-- **Native Android Kotlin/Compose (`android-compose/`, D-13):** Native Jetpack Compose client implementing `KavachTheme.kt`, `KavachScreens.kt`, `MainActivity.kt`, `KavachSecureStore.kt`, `KavachApiClient.kt` and `KavachSafetyService.kt`. Uncompiled here pending Android SDK/Gradle 8.
-- **Safeguarding & guardian enablers:** `server/guardian.mjs` (`POST /api/v1/accounts/current/verify-guardian`) keeps accounts explicitly `unverified_academic` unless `GUARDIAN_VERIFY_URL` is configured, accompanied by [Usability protocol](USABILITY_PROTOCOL.md).
-
-Existing `/api/*` routes remain active so the Java/WebView Android prototype (`PilotStore.java`) stays compatible without changes.
-
-## Remaining gates (external / hardware / legal)
-
-- Compiling `android-compose/` with Android SDK API 35 + Gradle 8 and running physical-device acceptance ([Demo](DEMO.md)).
-- Supplying live `GEMINI_API_KEY`, `FCM_PROJECT_ID`/`FCM_ACCESS_TOKEN`, `GUARDIAN_VERIFY_URL`, and hosted infrastructure/domain (`D-06`, `D-08`).
-- Executing real human usability studies, institutional ethics review and DPDP legal/safeguarding compliance assessment ([Privacy](PRIVACY.md)).
+M2 still needs invitation renewal/cancellation, explicit relationship confirmation and full device/replacement acceptance. M3 adds platform device binding and participation freshness. M4 adds the remaining summary pipeline invariants and pagination. M5 adds hosted operations, account lifecycle, backup/restore and diagnostics. M6 remains optional push and a separately approved pilot. None of those phases is marked complete by this account slice.
 
 See [Verification](VERIFICATION.md) for executed checks and remaining gaps.

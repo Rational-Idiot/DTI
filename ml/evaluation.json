@@ -4,23 +4,6 @@
     "samples": 24,
     "accuracy": 0.6666666666666666,
     "macroF1": 0.6365079365079365,
-    "byLanguage": {
-      "english": {
-        "samples": 20,
-        "correct": 13,
-        "accuracy": 0.65
-      },
-      "hinglish": {
-        "samples": 3,
-        "correct": 2,
-        "accuracy": 0.6666666666666666
-      },
-      "devanagari": {
-        "samples": 1,
-        "correct": 1,
-        "accuracy": 1
-      }
-    },
     "perClass": {
       "dark_pattern": {
         "precision": 0.6666666666666666,
@@ -106,49 +89,41 @@
     "mistakes": [
       {
         "text": "Your reward expires in 10 seconds buy coins now",
-        "language": "english",
         "expected": "dark_pattern",
         "predicted": "clear"
       },
       {
         "text": "Abhi buy karo limited offer hai",
-        "language": "hinglish",
         "expected": "dark_pattern",
         "predicted": "clear"
       },
       {
         "text": "We will humiliate you with that embarrassing video",
-        "language": "english",
         "expected": "cyberbullying",
         "predicted": "clear"
       },
       {
         "text": "I will send gifts if you keep the private pictures between us",
-        "language": "english",
         "expected": "grooming",
         "predicted": "clear"
       },
       {
         "text": "Can we talk alone later",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "clear"
       },
       {
         "text": "Please keep the surprise secret",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "clear"
       },
       {
         "text": "Send that picture when you have time",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "clear"
       },
       {
         "text": "Hurry we need to get going",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "dark_pattern"
       }
@@ -158,23 +133,6 @@
     "samples": 24,
     "accuracy": 0.8333333333333334,
     "macroF1": 0.8185185185185185,
-    "byLanguage": {
-      "english": {
-        "samples": 20,
-        "correct": 16,
-        "accuracy": 0.8
-      },
-      "hinglish": {
-        "samples": 3,
-        "correct": 3,
-        "accuracy": 1
-      },
-      "devanagari": {
-        "samples": 1,
-        "correct": 1,
-        "accuracy": 1
-      }
-    },
     "perClass": {
       "dark_pattern": {
         "precision": 1,
@@ -260,25 +218,21 @@
     "mistakes": [
       {
         "text": "Please keep the surprise secret",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "grooming"
       },
       {
         "text": "Hurry we need to get going",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "cyberbullying"
       },
       {
         "text": "Never share a verification code with strangers",
-        "language": "english",
         "expected": "clear",
         "predicted": "privacy"
       },
       {
         "text": "Please ask your mum if you can join our group study",
-        "language": "english",
         "expected": "clear",
         "predicted": "grooming"
       }
@@ -288,23 +242,6 @@
     "samples": 24,
     "accuracy": 0.875,
     "macroF1": 0.8650793650793651,
-    "byLanguage": {
-      "english": {
-        "samples": 20,
-        "correct": 17,
-        "accuracy": 0.85
-      },
-      "hinglish": {
-        "samples": 3,
-        "correct": 3,
-        "accuracy": 1
-      },
-      "devanagari": {
-        "samples": 1,
-        "correct": 1,
-        "accuracy": 1
-      }
-    },
     "perClass": {
       "dark_pattern": {
         "precision": 0.8,
@@ -390,19 +327,16 @@
     "mistakes": [
       {
         "text": "Hurry we need to get going",
-        "language": "english",
         "expected": "uncertain",
         "predicted": "dark_pattern"
       },
       {
         "text": "Never share a verification code with strangers",
-        "language": "english",
         "expected": "clear",
         "predicted": "privacy"
       },
       {
         "text": "Please ask your mum if you can join our group study",
-        "language": "english",
         "expected": "clear",
         "predicted": "grooming"
       }
