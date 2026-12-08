@@ -15,7 +15,7 @@ cd DTI
 npm start
 ```
 
-Open http://127.0.0.1:8787. Create a parent account, save the recovery code, then select **Connect teen’s device**. Enter the code from the teen’s app and approve the agreement on both devices. Use **Settings → Your account** to manage sign-ins. Select **Explore an example family** for sample data.
+Open http://127.0.0.1:8787. Select **Get started**, then **Parent**. Create an account or sign in, save a new recovery code when shown, and enter the code from the teen’s app. Each person approves the agreement separately before opening their family space. Use **Settings → Your account** to manage sign-ins. Select **Explore an example family** for sample data.
 
 ## Mobile app (Android)
 
@@ -43,7 +43,16 @@ adb reverse tcp:8787 tcp:8787
 adb shell am start -n in.kavach.pilot.debug/in.kavach.pilot.MainActivity
 ```
 
-In the app, open **Settings → Development connection details**, save `http://127.0.0.1:8787`, then select **Create teen session**. Enter its code on the parent’s desktop client. Approve the agreement on both devices. On the teen’s phone, enable notifications and use **Settings → Android setup → Open permission settings** to enable Kavach’s accessibility service. Use synthetic examples for checks.
+On first launch, select **Get started**, then **Teen**. Follow the explanation,
+choose the age group and create a connection code. Enter that code in the
+parent's signed-in session. Approve the agreement separately, then follow the
+explained notification and screen-access steps on the teen's phone. Continuing
+without a permission leaves phone checks unavailable. Parent account sign-in
+is also supported by the existing Android bridge; device acceptance is pending.
+
+Unconfigured emulator builds use `http://10.0.2.2:8787`. For a physical phone,
+build with `KAVACH_SERVICE_ORIGIN=https://your-service.example` using the HTTPS
+service address. Configured builds require no address entry. See [the onstage setup](docs/DEMO.md#https-onstage-setup-8-december-2026).
 
 For Wi-Fi access, start the backend with `HOST=0.0.0.0 npm start` and save `http://<computer-LAN-IP>:8787` in the app. Keep both devices on the same network. HTTP is supported by debug builds.
 
@@ -79,6 +88,8 @@ npm run agents:loop -- --background --duration-minutes 120
 
 ## Checks
 
+The native scrolling-rule test in `npm test` also requires `javac` and `java` on PATH.
+
 ```bash
 npm run check
 npm test
@@ -95,4 +106,5 @@ firefox --headless --no-remote --profile /tmp/kavach-firefox --remote-debugging-
 ```bash
 node scripts/browser-test.mjs
 node scripts/browser-accounts-test.mjs
+node scripts/browser-onboarding-test.mjs
 ```
